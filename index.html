@@ -7,16 +7,34 @@ header,#sil{display:flex;gap:8px;margin:8px 0 0}#sil[hidden]{display:none}#sil b
 nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center}button,select,label.f{font:inherit;background:#232d37;color:#eef2f4;border:0;border-radius:10px;padding:10px 14px}
 input[type=range]{flex:1;min-width:140px}#z{color:#ffd23f;font-weight:700}p{margin:4px 0;font-size:12px;color:#93a7b6}
 @media(max-width:600px){header{flex-wrap:wrap}.c{flex:1 1 40%}}
+html.clair body{background:#eef1f4;color:#10161c}html.clair .c,html.clair dialog{background:#fff!important;color:#10161c!important}html.clair .c small,html.clair p{color:#465766}html.clair #lim,html.clair #z{color:#8a5a00}
+html.clair button,html.clair select,html.clair label.f,html.clair input[type=text],html.clair input[type=number]{background:#d9e0e7;color:#10161c}
+html.clair svg [stroke="#1d262f"]{stroke:#d3dae1}html.clair svg [fill="#7d919f"],html.clair svg [fill="#93a7b6"]{fill:#4a5b69}html.clair svg path[stroke="#ffd23f"]{stroke:#b57b00}html.clair svg [fill="#ffd23f"]{fill:#8a5a00}
+html.clair svg [stroke="#fff"]{stroke:#10161c}html.clair svg circle[fill="#080b0f"]{fill:#fff}html.clair svg [fill="#eef2f4"]{fill:#10161c}html.clair svg rect[fill="#1a222b"]{fill:#dde3e9}html.clair svg polyline{stroke:#00796b}
+input,textarea{font:inherit;background:#232d37;color:#eef2f4;border:0;border-radius:10px;padding:8px 10px;max-width:100%}
+#ipcs{display:block;color:#c9a0ff;font-size:clamp(13px,1.8vw,20px);font-weight:700}html.clair #ipcs{color:#6b2fb3}
+#v.trop{color:#ff5a4d}#al{background:#c2410c;color:#fff;border-radius:12px;padding:8px 14px;margin-top:8px;font-weight:700;font-size:clamp(18px,3vw,30px)}
+#df{width:96vw;max-width:96vw;height:92vh;max-height:92vh;padding:8px;border:0;border-radius:12px;background:#161d25;color:#eef2f4}#pages canvas{display:block;width:100%;background:#fff;margin:8px 0}
+#da{background:#161d25;color:#eef2f4;border:0;border-radius:14px;width:min(640px,94vw);max-height:88vh;padding:16px}#da label{display:block;margin:6px 0}
 </style></head><body>
-<header><div class="c"><small>Limite MA100</small><b id="lim">–</b></div><div class="c"><small>Vitesse GPS</small><b id="v">–</b></div><div class="c"><small>PK estimé</small><b id="pk">–</b></div><div class="c" style="flex:2"><small>Prochain point</small><b id="dist">–</b><span id="nom"></span></div><div class="c"><small>Heure</small><b id="h">–</b></div></header>
-<div id="sil" hidden><div class="c"><small id="st">Avance / retard</small><b id="ret">–</b></div><div class="c" style="flex:2"><small>Prochain arrêt</small><b id="arr">–</b><span id="arn"></span></div><div class="c"><small>Passage prévu au prochain point</small><b id="hp">–</b></div></div><div id="z"></div><div id="g"></div>
-<nav><select id="sens"><option value="impair">Metz → Mulhouse</option><option value="pair">Mulhouse → Metz</option></select><button id="gps">Démarrer le GPS</button><label class="f">Mes données<input type="file" id="fich" accept=".json,application/json" hidden></label><label class="f">Sillon<input type="file" id="fs" accept=".pdf,application/pdf" hidden></label><button id="bl">Livrets</button><input type="range" id="sim" min="0" max="262" step="0.1" value="0.4" aria-label="Simulation du PK"></nav>
+<header><div class="c"><small>Limite MA100</small><b id="lim">–</b><span id="ipcs"></span></div><div class="c"><small>Vitesse GPS</small><b id="v">–</b></div><div class="c"><small>PK estimé</small><b id="pk">–</b></div><div class="c" style="flex:2"><small>Prochain point</small><b id="dist">–</b><span id="nom"></span></div><div class="c"><small>Heure</small><b id="h">–</b></div></header>
+<div id="sil" hidden><div class="c"><small id="st">Avance / retard</small><b id="ret">–</b></div><div class="c" style="flex:2"><small>Prochain arrêt</small><b id="arr">–</b><span id="arn"></span></div><div class="c"><small>Passage prévu au prochain point</small><b id="hp">–</b></div></div><div id="z"></div><div id="al" role="alert" hidden></div><div id="g"></div>
+<nav><select id="sens"><option value="impair">Metz → Mulhouse</option><option value="pair">Mulhouse → Metz</option></select><button id="gps">Démarrer le GPS</button><label class="f">Mes données<input type="file" id="fich" accept=".json,application/json" hidden></label><label class="f">Sillon<input type="file" id="fs" accept=".pdf,application/pdf" hidden></label><button id="bf">Fiche sillon</button><button id="ba">Alertes</button><button id="bl">Livrets</button><button id="th">Thème : auto</button><input type="range" id="sim" min="0" max="262" step="0.1" value="0.4" aria-label="Simulation du PK"></nav>
 <p id="etat">GPS arrêté. Curseur = simulation.</p>
-<p>Aide non officielle : signalisation et documents officiels font foi. Ne pas manipuler en conduisant. Hausbergen : position et voies approximatives. Hors contresens, TIV et limitations temporaires. Pentes SNCF Réseau (ODbL), 31/12/2021, incomplètes.</p>
+<p>Aide non officielle : signalisation et documents officiels font foi. Ne pas manipuler en conduisant. Hausbergen : position et voies approximatives. Contresens (IPCS) en violet. Hors TIV et limitations temporaires, sauf celles que tu ajoutes. Pentes SNCF Réseau (ODbL), 31/12/2021, incomplètes.</p>
 <dialog id="dl" style="background:#161d25;color:#eef2f4;border:0;border-radius:14px;width:min(640px,94vw);max-height:85vh;padding:16px">
 <h2 style="margin:0 0 4px">Mes livrets</h2><p>Gardés sur cet appareil seulement. Conserve aussi une copie dans Fichiers. Consultation à l'arrêt.</p>
 <div id="liv"></div><p id="lm" role="status"></p>
 <label class="f" style="display:inline-block">Ajouter des PDF<input type="file" id="pdf" accept=".pdf,application/pdf" multiple hidden></label> <button id="fx">Fermer</button></dialog>
+<dialog id="df"><button id="ff">Fermer</button> <span id="fm"></span><div id="pages"></div></dialog>
+<dialog id="da"><h2 style="margin:0 0 4px">Mes alertes et travaux</h2><p>Sonne « Attention » 1,5 km avant. Saisie à l’arrêt uniquement.</p>
+<label>Type <select id="at"><option>Info</option><option>Travaux</option></select></label>
+<label>Lieu <select id="alieu"></select></label>
+<div id="apkz"><label>Ligne <select id="acode"><option value="140000">Metz – Réding</option><option value="070000">Réding – Strasbourg</option><option value="138000">Hausbergen – Graffenstaden</option><option value="115000">Strasbourg – Mulhouse</option></select></label><label>PK <input type="number" id="apk" step="0.1"></label></div>
+<label>Fin au PK (facultatif, même ligne) <input type="number" id="apk2" step="0.1"></label>
+<label>Sens <select id="as"><option value="">Les deux sens</option><option value="impair">Metz → Mulhouse</option><option value="pair">Mulhouse → Metz</option></select></label>
+<label>Message <input type="text" id="atx" maxlength="120" style="width:100%" placeholder="ex. agents sur la voie"></label>
+<button id="aok">Ajouter</button> <button id="atest">Tester le son</button> <button id="afx">Fermer</button><p id="am" role="status"></p><div id="aliste"></div></dialog>
 <script>/**
  * @licstart The following is the entire license notice for the
  * JavaScript code in this page
@@ -66,7 +84,7 @@ const P={"trace":[[[7.094932,48.742801,87.803],[7.09482,48.742834,87.794],[7.094
 const $=i=>document.getElementById(i);let M=null,cur=0.4,live=false,watch=null,trail=[];
 try{M=conv(JSON.parse(localStorage.getItem('mesdonnees3')))}catch(e){}
 const pkOf=s=>s<=87.9?154.7-s:s<=151.7?435.2+s-87.9:s<158.39?8.8-(s-151.7):4.8+s-158.4;
-function conv(j){const o={points:[],vitesses:{impair:[],pair:[]},zones:[]};for(const [code,l] of Object.entries(j.lignes)){const S=k=>code==='140000'?154.7-k:code==='070000'?87.9+k-435.2:code==='138000'?160.5-k:153.6+k,R=a=>[...[S(a[0]),S(a[1])].sort((x,y)=>x-y),...a.slice(2)];for(const p of l.points)o.points.push([p[0],S(p[1]),p[2]]);for(const s of ['impair','pair'])o.vitesses[s].push(...l.vitesses[s].map(R));o.zones.push(...l.zones.map(R))}return o}
+function conv(j){const o={points:[],vitesses:{impair:[],pair:[]},zones:[],ipcs:{impair:[],pair:[]}};for(const [code,l] of Object.entries(j.lignes)){const S=k=>code==='140000'?154.7-k:code==='070000'?87.9+k-435.2:code==='138000'?160.5-k:153.6+k,R=a=>[...[S(a[0]),S(a[1])].sort((x,y)=>x-y),...a.slice(2)];for(const p of l.points)o.points.push([p[0],S(p[1]),p[2]]);for(const s of ['impair','pair'])o.vitesses[s].push(...l.vitesses[s].map(R));o.zones.push(...l.zones.map(R));if(l.ipcs)for(const s of ['impair','pair'])o.ipcs[s].push(...l.ipcs[s].map(R))}return o}
 const inside=(a,x)=>a.find(s=>x>=s[0]&&x<=s[1]);const fr=n=>n.toFixed(1).replace('.',',');
 function limit(s,x){if(!M)return null;const z=inside(M.zones,x),l=inside(M.vitesses[s],x);return z?z[2]:l?l[2]:null}
 function draw(s,dir){
@@ -80,8 +98,11 @@ function draw(s,dir){
  for(let k=-back;k<=ahead;k+=step){const v=limit(s,x0+k*dir);if(v===null){pen=false;continue}
   d+=pen?(v!==prev?'H'+X(k)+'V'+Y(v):'H'+X(k)):'M'+X(k)+' '+Y(v);if(v!==prev&&k>0.2)el('text',{x:X(k)+5,y:Y(v)-7,fill:'#ffd23f','font-size':16},v);pen=true;prev=v}
  el('path',{d,fill:'none',stroke:'#ffd23f','stroke-width':3});
+ if(M){let di='',po=false,pv=null;for(let k=-back;k<=ahead;k+=step){const a=inside(M.ipcs[s],x0+k*dir);if(!a){po=false;continue}const v=a[2];di+=po?(v!==pv?'H'+X(k)+'V'+Y(v):'H'+X(k)):'M'+X(k)+' '+Y(v);pv=v;po=true}el('path',{d:di,fill:'none',stroke:'#a970ff','stroke-width':2,'stroke-dasharray':'8 6',transform:'translate(0 4)'})}
+ for(const a of alertes){if(a.sens&&a.sens!==s)continue;const p=rel(a.s),q=rel(a.s2??a.s),u=Math.max(-back,Math.min(p,q)),w=Math.min(ahead,Math.max(p,q));if(w<u)continue;el('rect',{x:X(u),y:14,width:Math.max(3,X(w)-X(u)),height:bot-14,fill:'#ff7a1a',opacity:.22});el('text',{x:X(u)+3,y:30,fill:'#ff7a1a','font-size':18},'⚠')}
  const t=trail.filter(q=>rel(q[0])<=0&&rel(q[0])>=-back).map(q=>X(rel(q[0]))+','+Y(q[1])).join(' ');
- if(t)el('polyline',{points:t,fill:'none',stroke:'#4fd1c5','stroke-width':3});
+ if(t)el('polyline',{points:t,fill:'none',stroke:'#4fd1c5','stroke-width':5,'stroke-linejoin':'round'});
+ if(t&&live&&trail.length){const l=trail[trail.length-1];el('circle',{cx:X(0),cy:Y(l[1]),r:7,fill:'#4fd1c5'})}
  el('line',{x1:X(0),x2:X(0),y1:8,y2:H-70,stroke:'#fff','stroke-width':2});
  el('rect',{x:L,y:bot+6,width:W-L,height:30,fill:'#1a222b'});el('text',{x:4,y:bot+25,fill:'#7d919f','font-size':11},'mm/m');
  for(const q of P.decl[s]){let a=rel(q[0]),b=rel(q[1]);if(a>b)[a,b]=[b,a];a=Math.max(a,-back);b=Math.min(b,ahead);if(b<=a)continue;
@@ -100,6 +121,8 @@ function show(){
  const s=$('sens').value,dir=s==='impair'?1:-1;$('pk').textContent=cur===null?'–':fr(pkOf(cur));
  $('lim').textContent=cur===null?'–':limit(s,cur)??'–';const z=M&&cur!==null?inside(M.zones,cur):null;$('z').textContent=z?z[3]:'';if(SI&&cur!==null&&cur>255.5&&SI.rows.some(r=>/^Mulhouse-Nord/.test(r.lieu))){$('lim').textContent='–';$('z').textContent='Vers Mulhouse-Nord : pas encore dans l’appli, voir le livret'}
  const n=M&&cur!==null?M.points.filter(p=>(!p[2]||p[2]===s)&&(p[1]-cur)*dir>0.05).sort((a,b)=>(a[1]-b[1])*dir)[0]:null;
+ const ip=M&&cur!==null?inside(M.ipcs[s],cur):null;$('ipcs').textContent=ip&&$('lim').textContent!=='–'?'Contresens : '+(z?Math.min(z[2],ip[2]):ip[2]):'';
+ $('v').classList.toggle('trop',live&&+$('v').textContent>+$('lim').textContent+3);alerter(s,dir);
  horaire(s,dir,n);$('nom').textContent=n?n[0]:'';$('dist').textContent=n?fr(Math.abs(n[1]-cur))+' km':'–';draw(s,dir)
 }
 function locate(la,lo){let best=[1e9,null];
@@ -120,11 +143,48 @@ $('gps').onclick=()=>{
 function wake(){if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(live&&!document.hidden)wake()});
 $('sim').oninput=e=>{if(!live){cur=+e.target.value;show()}};$('sens').onchange=()=>{trail=[];show()};
-$('fich').onchange=async e=>{try{const t=await e.target.files[0].text(),j=JSON.parse(t);
+$('fich').onchange=async e=>{try{const b=new Uint8Array(await e.target.files[0].arrayBuffer()),enc=b[0]===255&&b[1]===254||b[1]===0?'utf-16le':b[0]===254&&b[1]===255||b[0]===0?'utf-16be':'utf-8',t=new TextDecoder(enc).decode(b),j=JSON.parse(t);
  if(!j.lignes||!j.lignes['115000'])throw 0;M=conv(j);try{localStorage.setItem('mesdonnees3',t)}catch(x){}
- $('etat').textContent='Données chargées.';show()}catch(x){$('etat').textContent='Fichier non reconnu : choisis mes-donnees-MA100-v3.json.'}};
+ $('etat').textContent='Données chargées.';show()}catch(x){$('etat').textContent='Fichier non reconnu : choisis ton fichier de données (.json).'}};
 setInterval(()=>$('h').textContent=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),1000);
 
+
+let alertes=[];try{alertes=JSON.parse(localStorage.getItem('alertes'))||[]}catch(e){}
+let dits=new Set(),dsens=null,ac=null;
+const garder=()=>{try{localStorage.setItem('alertes',JSON.stringify(alertes))}catch(e){}};
+addEventListener('pointerdown',()=>{try{ac=ac||new AudioContext();ac.resume()}catch(e){}});
+function sonner(txt){try{if(ac)for(let i=0;i<3;i++){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.3;o.frequency.value=990;g.gain.value=.5;o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.2)}}catch(e){}
+ try{const u=new SpeechSynthesisUtterance('Attention. '+txt);u.lang='fr-FR';setTimeout(()=>{speechSynthesis.cancel();speechSynthesis.speak(u)},1000)}catch(e){}}
+function alerter(s,dir){
+ if(s!==dsens){dsens=s;dits.clear()}const box=$('al');if(cur===null){box.hidden=true;return}const vus=[];
+ for(const a of alertes){if(a.sens&&a.sens!==s)continue;const x=(a.s-cur)*dir,y=((a.s2??a.s)-cur)*dir,debut=Math.min(x,y),fin=Math.max(x,y);
+  if(fin>=-0.2&&debut<=1.5){const t=a.type+' : '+a.texte;vus.push('⚠ '+t+(debut>0.05?' — dans '+fr(debut)+' km':''));if(!dits.has(a.id)){dits.add(a.id);sonner(t)}}else if(debut>2.5||fin<-1)dits.delete(a.id)}
+ box.hidden=!vus.length;box.textContent=vus.join('  •  ')}
+function listeA(){const b=$('aliste');b.textContent='';for(const a of alertes){const d=document.createElement('p'),x=document.createElement('button');d.style.fontSize='15px';x.textContent='Supprimer';x.onclick=()=>{if(confirm('Supprimer cette alerte ?')){alertes=alertes.filter(q=>q!==a);garder();listeA();show()}};d.append(a.type+' · '+a.lieu+(a.sens?' · '+(a.sens==='impair'?'→ Mulhouse':'→ Metz'):'')+' · '+a.texte+' ',x);b.append(d)}}
+$('alieu').onchange=()=>$('apkz').hidden=$('alieu').value!=='pk';
+$('ba').onclick=()=>{const l=$('alieu');l.textContent='';l.add(new Option('Un PK précis','pk'));for(const p of M?M.points:[])l.add(new Option(p[0]+' (PK '+fr(pkOf(p[1]))+')',p[1]));l.value='pk';$('apkz').hidden=false;$('am').textContent='';listeA();$('da').showModal()};
+$('aok').onclick=()=>{const l=$('alieu'),texte=$('atx').value.trim();if(!texte){$('am').textContent='Écris un message.';return}
+ const num=i=>$(i).value===''?null:parseFloat($(i).value.replace(',','.'));let code=$('acode').value,s,lieu;
+ const conv1=(c,k)=>c==='140000'?154.7-k:c==='070000'?87.9+k-435.2:c==='138000'?160.5-k:153.6+k,bornes={'140000':[66.8,154.7],'070000':[435.2,499],'138000':[2.1,8.8],'115000':[4.8,108.5]},ok=k=>k>=bornes[code][0]&&k<=bornes[code][1];
+ if(l.value==='pk'){const k=num('apk');if(k===null||!ok(k)){$('am').textContent='PK entre '+fr(bornes[code][0])+' et '+fr(bornes[code][1])+' pour cette ligne.';return}s=conv1(code,k);lieu='PK '+fr(k)}
+ else{s=+l.value;lieu=l.selectedOptions[0].text;code=s<=87.9?'140000':s<=151.7?'070000':s<158.39?'138000':'115000'}
+ let s2=null;const k2=num('apk2');if(k2!==null){if(!ok(k2)){$('am').textContent='PK de fin hors de cette ligne.';return}s2=conv1(code,k2);lieu+=' à '+fr(k2)}
+ alertes.push({id:Date.now(),type:$('at').value,s,s2,lieu,sens:$('as').value,texte});garder();$('atx').value=$('apk2').value=$('apk').value='';$('am').textContent='Alerte ajoutée.';listeA();show()};
+$('atest').onclick=()=>sonner('Ceci est un essai.');$('afx').onclick=()=>$('da').close();
+const soleil=()=>{const d=new Date(),n=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5),dec=-23.44*Math.cos(2*Math.PI*(n+10)/365)*Math.PI/180,la=48.5*Math.PI/180,
+ w=Math.acos((Math.sin(-0.83*Math.PI/180)-Math.sin(la)*Math.sin(dec))/(Math.cos(la)*Math.cos(dec)))*12/Math.PI,midi=12-7.4/15-d.getTimezoneOffset()/60,h=d.getHours()+d.getMinutes()/60;return Math.abs(h-midi)<w};
+let theme='auto';try{theme=localStorage.getItem('theme')||'auto'}catch(e){}
+function habiller(){document.documentElement.classList.toggle('clair',theme==='jour'||theme==='auto'&&soleil());$('th').textContent='Thème : '+theme}
+$('th').onclick=()=>{theme={auto:'jour',jour:'nuit',nuit:'auto'}[theme];try{localStorage.setItem('theme',theme)}catch(e){}habiller()};
+habiller();setInterval(habiller,60000);
+const coffre=()=>new Promise((ok,ko)=>{const r=indexedDB.open('fiche',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=ko});
+const acces=async(mode,f)=>{const db=await coffre();return new Promise((ok,ko)=>{const t=db.transaction('f',mode),r=f(t.objectStore('f'));t.oncomplete=()=>ok(r.result);t.onerror=ko})};
+$('bf').onclick=async()=>{const box=$('pages');box.textContent='';$('df').showModal();$('fm').textContent='Ouverture…';
+ try{const f=await acces('readonly',s=>s.get('sillon'));if(!f){$('fm').textContent='Aucune fiche : ferme, puis charge ton PDF avec le bouton « Sillon ».';return}
+  const doc=await pdfjsLib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise;
+  for(let i=1;i<=doc.numPages;i++){const p=await doc.getPage(i),v=p.getViewport({scale:2}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;box.append(c);await p.render({canvasContext:c.getContext('2d'),viewport:v}).promise}
+  $('fm').textContent=doc.numPages+' page(s)'}catch(e){$('fm').textContent='Impossible d’ouvrir la fiche.'}};
+$('ff').onclick=()=>$('df').close();
 let SI=null;try{SI=JSON.parse(localStorage.getItem('sillon'))}catch(e){}
 const norm=n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\(.*?\)/g,'').replace(/^st-/,'saint-').replace(/bif\.( de)?| pl$/g,'').replace(/[^a-z]/g,'');
 const hm=m=>{m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
@@ -162,7 +222,7 @@ async function lireSillon(file){
  if(rows.length<5)throw 0;
  return {marche:(tout.match(/Marche ?: ?(\S+)/)||[])[1]||'?',date:(tout.match(/date du ?: ?(\S+)/)||[])[1]||'?',compo:(tout.match(/Compo (MA\d+|ME\d+)/)||[])[1]||null,rows}
 }
-$('fs').onchange=async e=>{try{SI=await lireSillon(e.target.files[0]);try{localStorage.setItem('sillon',JSON.stringify(SI))}catch(x){}
+$('fs').onchange=async e=>{try{const f=e.target.files[0];SI=await lireSillon(f);try{await acces('readwrite',s=>s.put(f,'sillon'))}catch(x){}try{localStorage.setItem('sillon',JSON.stringify(SI))}catch(x){}
  const A=ancres(1),B=ancres(-1);if(A.length||B.length){$('sens').value=A.length>=B.length?'impair':'pair';trail=[]}
  $('etat').textContent='Sillon '+SI.marche+' chargé : '+SI.rows.length+' lignes.'+(SI.compo&&SI.compo!=='MA100'?' ATTENTION : composition '+SI.compo+', les vitesses affichées sont MA100.':'');show()}
  catch(x){$('etat').textContent='Sillon non reconnu : choisis le PDF de la circulation du jour.'}e.target.value=''};
