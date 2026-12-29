@@ -33,11 +33,12 @@ svg .vit{fill:none;stroke:var(--vit);stroke-width:5;stroke-linejoin:round}svg .c
 #v,.dr>div:nth-child(2)>small:first-child{display:none!important}
 #g{min-height:340px}svg .lim{stroke-width:4;stroke-dasharray:8 6}header .c{padding:4px 10px}#h{font-size:clamp(28px,4.2vw,46px)!important}#lim{font-size:clamp(44px,7vw,80px)!important;line-height:1}
 #um{font-size:14px;margin:0 0 0 auto!important;padding:3px 10px!important}#haut{flex-wrap:wrap}nav{gap:6px}nav button,nav select,nav label.f{padding:8px 9px;font-size:14px}p{margin:2px 0;font-size:10px}input[type=range][hidden]{display:none}
+#radio{background:var(--bleu);color:#fff;border-radius:8px;padding:2px 12px;font-size:18px}#radio[hidden]{display:none}
 </style></head><body>
-<div id="haut"><button id="menu" aria-label="Ma journée et avis">☰</button><b id="titre">Linetrax</b><div id="pill"><b id="marche">Aucun sillon</b><span>MA100</span></div><span id="voie"></span><div id="um" hidden></div></div>
+<div id="haut"><button id="menu" aria-label="Ma journée et avis">☰</button><b id="titre">Linetrax</b><div id="pill"><b id="marche">Aucun sillon</b><span>MA100</span></div><span id="voie"></span><b id="radio" hidden></b><div id="um" hidden></div></div>
 <header><div class="c"><div id="sil" hidden><small>Prochain arrêt prévu : <b id="arr">–</b></small><span id="arn"></span></div><b id="h">–</b><div><b id="ret">–</b> <small id="st"></small></div></div>
 <div class="c mil"><div id="bulle"><span id="nom"></span><b id="dist">–</b></div><small>Passage prévu : <b id="hp">–</b></small></div>
-<div class="c dr"><div><small>Limite MA100</small><b id="lim">–</b><span id="ipcs"></span></div><div><small>Vitesse GPS</small><b id="v">–</b><small>PK <b id="pk">–</b></small></div></div></header>
+<div class="c dr"><div><small id="ls">Limite MA100</small><b id="lim">–</b><span id="ipcs"></span></div><div><small>Vitesse GPS</small><b id="v">–</b><small>PK <b id="pk">–</b></small></div></div></header>
 <aside id="tiroir" hidden><button id="tf">‹ Conduite</button><h2>Ma journée</h2><div id="journee"></div><h2>Avis</h2><div id="avis"></div></aside>
 <div id="perdu" role="status" hidden></div><div id="degz" role="status" hidden></div><div id="z"></div><div id="al" role="alert" hidden></div><div id="g"></div>
 <nav><select id="sens"><option value="impair">Metz → Mulhouse</option><option value="pair">Mulhouse → Metz</option></select><button id="gps">Démarrer le GPS</button><label class="f">Mes données<input type="file" id="fich" accept=".json,application/json" hidden></label><label class="f">Sillon<input type="file" id="fs" accept=".pdf,application/pdf" hidden></label><button id="bf">Fiche sillon</button><button id="ba">Alertes</button><button id="bd">Dégagement</button><button id="bu">UM T13 : non</button><button id="bl">Livrets</button><button id="th">Thème : auto</button><input type="range" id="sim" min="0" max="262" step="0.1" value="0.4" aria-label="Simulation du PK"></nav>
@@ -108,7 +109,7 @@ try{M=conv(JSON.parse(localStorage.getItem('mesdonnees3')))}catch(e){}
 const pkOf=s=>s<=87.9?154.7-s:s<=151.7?435.2+s-87.9:s<158.39?8.8-(s-151.7):4.8+s-158.4;
 function conv(j){const o={points:[],vitesses:{impair:[],pair:[]},zones:[],ipcs:{impair:[],pair:[]}};for(const [code,l] of Object.entries(j.lignes)){const S=k=>code==='140000'?154.7-k:code==='070000'?87.9+k-435.2:code==='138000'?160.5-k:153.6+k,R=a=>[...[S(a[0]),S(a[1])].sort((x,y)=>x-y),...a.slice(2)];for(const p of l.points)o.points.push([p[0],S(p[1]),p[2]]);for(const s of ['impair','pair'])o.vitesses[s].push(...l.vitesses[s].map(R));o.zones.push(...l.zones.map(R));if(l.ipcs)for(const s of ['impair','pair'])o.ipcs[s].push(...l.ipcs[s].map(R))}o.um13=j.um13||'';return o}
 const inside=(a,x)=>a.find(s=>x>=s[0]&&x<=s[1]);const fr=n=>n.toFixed(1).replace('.',',');
-function limit(s,x){if(!M)return null;const z=inside(M.zones,x),l=inside(M.vitesses[s],x);return z?z[2]:l?l[2]:null}
+function limit(s,x){if(s==='impair'&&ftValable()){const f=SI.limits.find(a=>x>=a[0]&&x<a[1]);if(f)return f[2]}if(!M)return null;const z=inside(M.zones,x),l=inside(M.vitesses[s],x);return z?z[2]:l?l[2]:null}
 const voieDe=(s,x)=>s==='impair'?(x<=87.9?'V1':x<=(495-435.2+87.9)?'V1':x<=151.7?'1bis':x<158.39?'1bis3':'V1'):(x<=87.9?'V2':x<=(495.4-435.2+87.9)?'V2':x<=151.7?'2bis':x<158.39?'2bis3':'V2');
 function draw(s,dir){
  const box=$('g'),W=box.clientWidth,H=box.clientHeight,N='http://www.w3.org/2000/svg';box.textContent='';
@@ -151,12 +152,12 @@ function tiroir(){
 $('menu').onclick=()=>{tiroir();$('tiroir').hidden=false};$('tf').onclick=()=>$('tiroir').hidden=true;
 function show(){
  const s=$('sens').value,dir=s==='impair'?1:-1;$('pk').textContent=cur===null?'–':fr(pkOf(cur));
- $('lim').textContent=cur===null?'–':limit(s,cur)??'–';const z=M&&cur!==null?inside(M.zones,cur):null;$('z').textContent=z?z[3]:'';if(SI&&cur!==null&&cur>255.5&&SI.rows.some(r=>/^Mulhouse-Nord/.test(r.lieu))){$('lim').textContent='–';$('z').textContent='Vers Mulhouse-Nord : pas encore dans l’appli, voir le livret'}
+ $('lim').textContent=cur===null?'–':limit(s,cur)??'–';const z=M&&cur!==null?inside(M.zones,cur):null;$('z').textContent=z?z[3]:'';if(SI&&cur!==null&&cur>255.5&&SI.rows.some(r=>/^Mulhouse-Nord/i.test(r.lieu))){$('lim').textContent='–';$('z').textContent='Vers Mulhouse-Nord : pas encore dans l’appli, voir le livret'}
  const n=M&&cur!==null?M.points.filter(p=>(!p[2]||p[2]===s)&&(p[1]-cur)*dir>0.05).sort((a,b)=>(a[1]-b[1])*dir)[0]:null;
  const ip=M&&cur!==null?inside(M.ipcs[s],cur):null;$('ipcs').textContent=ip&&$('lim').textContent!=='–'?'Contresens : '+(z?Math.min(z[2],ip[2]):ip[2]):'';
  $('v').classList.toggle('trop',live&&+$('v').textContent>+$('lim').textContent+3);alerter(s,dir);
  $('marche').textContent=SI?SI.marche:'Aucun sillon';$('voie').textContent=cur===null?'':'Voie '+voieDe(s,cur).replace('V','')+' (habituelle)';
- $('sim').hidden=live;horaire(s,dir,n);etats();degager();$('nom').textContent=n?n[0]:'';$('dist').textContent=n?fr(Math.abs(n[1]-cur))+' km':'–';draw(s,dir)
+ $('sim').hidden=live;{const R=s==='impair'&&ftValable()&&cur!==null&&SI.radio||[],r=[...R].reverse().find(a=>a[0]<=cur),n=R.find(a=>a[0]>cur);$('radio').hidden=!r;if(r)$('radio').textContent='Radio '+r[1]+(n&&n[0]-cur<5?' → '+n[1]+' dans '+fr(n[0]-cur)+' km':'')}$('ls').textContent=s==='impair'&&ftValable()&&cur!==null&&SI.limits.some(a=>cur>=a[0]&&cur<a[1])?'Limite (fiche train)':'Limite MA100';horaire(s,dir,n);etats();degager();$('nom').textContent=n?n[0]:'';$('dist').textContent=n?fr(Math.abs(n[1]-cur))+' km':'–';draw(s,dir)
 }
 function locate(la,lo){let best=[1e9,null];
  for(const seg of P.trace)for(let i=1;i<seg.length;i++){
@@ -247,7 +248,8 @@ const norm=n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().re
 const hm=m=>{m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
 const ecart=(a,b)=>((a-b+2160)%1440)-720;
 function ancres(dir){
- if(!SI||!M)return[];const map={};
+ if(!SI)return[];if(SI.ft){const o=[];if(dir===1)SI.rows.forEach((r,i)=>{if(r.s===null)return;const a={...r,i},l=o[o.length-1];if(!l||a.s-l.s>0)o.push(a);else if(a.arr!=null&&l.s-a.s<1.3)o[o.length-1]=a});return o}
+ if(!M)return[];const map={};
  for(const p of [...M.points].sort((a,b)=>/bif/i.test(a[0])-/bif/i.test(b[0])))if(!(norm(p[0]) in map))map[norm(p[0])]=p[1];
  const az=M.points.find(p=>p[0]==='Arzviller');if(az)map.arzviller=az[1];
  for(const [a,re] of [['metzsablon',/^Metz-Sablon/],['hausbergentriage',/^Hausbergen 1bis/],['herrlisheimprescolmar',/^Herrlisheim/]]){const p=M.points.find(p=>re.test(p[0]));if(p)map[a]=p[1]}
@@ -261,15 +263,48 @@ function horaire(s,dir,n){
  $('ret').textContent='–';$('arr').textContent='–';$('arn').textContent=A.length?'':'Sillon sans point commun avec la ligne.';$('hp').textContent='–';
  if(cur===null||!A.length)return;
  const stop=A.find(a=>a.arr!=null&&(a.s-cur)*dir>-0.5);
- if(stop){$('arr').textContent=hm(stop.arr)+' → '+hm(stop.dep);$('arn').textContent=stop.lieu+(stop.type?' · arrêt '+stop.type:'')}else $('arn').textContent='Aucun arrêt prévu sur la suite couverte.';
+ if(stop){$('arr').textContent=hm(stop.arr)+' → '+hm(stop.dep);$('arn').textContent=stop.lieu+(stop.type?' · arrêt '+stop.type:'')}else{const passe=[...A].reverse().find(a=>(a.s-cur)*dir<=0),r=SI.ft&&passe&&SI.rows.slice(passe.i+1).find(r=>r.arr!=null);if(r){$('arr').textContent=hm(r.arr)+' → '+hm(r.dep);$('arn').textContent=r.lieu+(r.type?' · arrêt '+r.type:'')}else $('arn').textContent='Aucun arrêt prévu sur la suite couverte.'}
  if(n){const a=A.find(a=>Math.abs(a.s-n[1])<1.3);if(a)$('hp').textContent=hm(a.arr??a.dep)}
  let prevu=null;const ici=A.find(a=>a.arr!=null&&Math.abs(a.s-cur)<0.5);
  if(ici){const r=ecart(m,ici.dep);$('ret').textContent=r>0?'+'+r+' min':'Départ '+hm(ici.dep);return}
  for(let i=1;i<A.length;i++){const a=A[i-1],b=A[i];if((cur-a.s)*dir>=0&&(b.s-cur)*dir>=0){const t=(cur-a.s)/(b.s-a.s),d0=a.dep,d1=b.arr??b.dep;prevu=Math.round(d0+t*ecart(d1,d0));break}}
  if(prevu!==null&&Math.abs(ecart(m,prevu))<=180){const r=ecart(m,prevu);$('ret').textContent=r===0?'à l’heure':(r>0?'+':'−')+Math.abs(r)+' min'}
 }
+async function lireFT(doc){
+ const radio=[];let rad=null;const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'],rows=[],limits=[];
+ let etat=null,v=null,debut=null,dernierPk=null,lieu='',dernS=0,tout='',nouveauPk=null;
+ const sDe=k=>etat==='140'?154.7-k:etat==='070'?87.9+k-435.2:etat==='138'?160.5-k:153.6+k;
+ const fermer=s=>{if(v!==null&&debut!==null&&s>debut)limits.push([+debut.toFixed(2),+s.toFixed(2),v]);debut=s};
+ for(let p=1;p<=doc.numPages;p++){const page=await doc.getPage(p),W=page.getViewport({scale:1}).width,t=await page.getTextContent(),L=[];
+  for(const it of t.items){const x=it.transform[4]/W,y=it.transform[5],c=it.str.trim();if(!c)continue;tout+=c+' ';let r=L.find(r=>Math.abs(r.y-y)<4);if(!r)L.push(r={y,c:[]});r.c.push([x,c])}
+  L.sort((a,b)=>b.y-a.y);let dedans=false;
+  for(const r of L){r.c.sort((a,b)=>a[0]-b[0]);const col=(a,b)=>r.c.filter(q=>q[0]>=a&&q[0]<b).map(q=>q[1]).join(' ').trim();
+   if(r.c.some(q=>/^Etablissements/.test(q[1]))){dedans=true;continue}if(!dedans)continue;if(r.c.some(q=>/^- De /.test(q[1])))break;
+   const vit=col(0,.11),pkT=col(.11,.18),nom=col(.18,.58).replace(/\b\d{5}\b|\[?PL\]?/g,'').replace(/[~—–]+/g,' ').trim(),hor=col(.58,.85);
+   const pk=/^\d{1,3}\.\d$/.test(pkT)?+pkT:null;
+   let sous=null;if(nom.includes('|'))sous=nom.replace(/\|/g,'').trim();else if(nom)lieu=nom;
+   if(pk!==null){
+    if(etat===null&&/^Metz-Sablon/i.test(lieu)){etat='140';debut=0}
+    else if(etat==='140'&&pk>=434)etat='070';
+    else if(etat==='070'&&pk<10)etat='138';
+    else if(etat==='138'&&dernierPk!==null&&dernierPk<=2.2&&pk>=4.8)etat='115';
+    else if(etat==='115'&&pk<dernierPk-20){fermer(sDe(102.6));etat='hors';debut=null}
+    dernierPk=pk;if(etat&&etat!=='hors'){dernS=Math.max(dernS,sDe(pk));nouveauPk=dernS}}
+   const rv=col(.885,1).replace(/[^0-9A-Z-]/g,'');if(/^(\d{1,2}|GFU)$/.test(rv))rad=rv;else if(/^-{3,}$/.test(rv))rad=null;
+   if(pk!==null&&rad!==null&&etat!=='hors'){const s=etat?dernS:0,l=radio[radio.length-1];if(!l||l[1]!==rad){if(l&&l[0]===s)radio.pop();radio.push([+s.toFixed(2),rad])}}
+   if(/^\d{2,3}$/.test(vit)){const n=+vit;if(etat&&etat!=='hors'&&n!==v&&nouveauPk!==null)fermer(nouveauPk);v=n}
+   const h=hor.match(/(\d\d):(\d\d)(?:\s+(\d\d):(\d\d))?/);if(!h)continue;
+   const a=+h[1]*60+ +h[2],d=h[3]?+h[3]*60+ +h[4]:a,type=(hor.match(/\[?\b([SC])\b\]?/)||[])[1]||'';
+   rows.push({lieu,code:sous==='BV'?'BV':sous?'xx':'00',voie:'',type,arr:h[3]?a:null,dep:d,s:pk!==null&&etat&&etat!=='hors'?+sDe(pk).toFixed(2):null})}}
+ if(etat==='115')fermer(sDe(102.6));
+ if(rows.length<5)throw 0;
+ const d=tout.match(/(\d{1,2}) (janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre) (\d{4})/);
+ return {ft:true,radio,marche:(tout.match(/Train ?: ?(\d+)/)||[])[1]||'?',date:d?String(d[1]).padStart(2,'0')+'/'+String(MOIS.indexOf(d[2])+1).padStart(2,'0')+'/'+d[3]:'?',compo:(tout.match(/\b(MA\d+|ME\d+)\b/)||[])[1]||null,rows,limits}
+}
+const ftValable=()=>{if(!SI||!SI.ft||SI.compo!=='MA100')return false;const m=SI.date.split('/');if(m.length!==3)return false;const n=new Date(),j=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(+m[2],m[1]-1,+m[0]))/864e5);return j===0||j===1};
 async function lireSillon(file){
  const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise;const lignes=[];
+ if((await(await doc.getPage(1)).getTextContent()).items.some(i=>/^Etablissements/.test(i.str.trim())))return lireFT(doc);
  for(let p=1;p<=doc.numPages;p++){const t=await(await doc.getPage(p)).getTextContent(),rows=[];
   for(const it of t.items){if(!it.str.trim())continue;const y=it.transform[5];let r=rows.find(r=>Math.abs(r.y-y)<3);if(!r)rows.push(r={y,c:[]});r.c.push([it.transform[4],it.str.trim()])}
   rows.sort((a,b)=>b.y-a.y);for(const r of rows)lignes.push(r.c.sort((a,b)=>a[0]-b[0]).map(c=>c[1]).join(' ').replace(/\s+/g,' '))}
@@ -281,7 +316,7 @@ async function lireSillon(file){
 }
 $('fs').onchange=async e=>{try{const f=e.target.files[0];SI=await lireSillon(f);try{await acces('readwrite',s=>s.put(f,'sillon'))}catch(x){}try{localStorage.setItem('sillon',JSON.stringify(SI))}catch(x){}
  const A=ancres(1),B=ancres(-1);if(A.length||B.length){$('sens').value=A.length>=B.length?'impair':'pair';trail=[]}
- $('etat').textContent='Sillon '+SI.marche+' chargé : '+SI.rows.length+' lignes.'+(SI.compo&&SI.compo!=='MA100'?' ATTENTION : composition '+SI.compo+', les vitesses affichées sont MA100.':'');show()}
+ $('etat').textContent=(SI.ft?'Fiche train ':'Sillon ')+SI.marche+' du '+SI.date+' : '+SI.rows.length+' horaires'+(SI.ft?(ftValable()?', vitesses de la fiche utilisées.':', autre date : vitesses des LILI.'):'.')+(SI.compo&&SI.compo!=='MA100'?' ATTENTION : composition '+SI.compo+', les vitesses affichées sont MA100.':'');show()}
  catch(x){$('etat').textContent='Sillon non reconnu : choisis le PDF de la circulation du jour.'}e.target.value=''};
 setInterval(()=>{if(SI)show()},15000);
 new ResizeObserver(()=>show()).observe($('g'));
@@ -299,5 +334,5 @@ async function liste(){
 const erreur=()=>$('lm').textContent='Impossible d\'enregistrer ici (navigation privée ou mémoire pleine).';
 $('bl').onclick=()=>{$('lm').textContent='';$('dl').showModal();liste().catch(erreur)};$('fx').onclick=()=>$('dl').close();
 $('pdf').onchange=async e=>{try{for(const f of e.target.files)await tx('readwrite',s=>s.put(f,f.name));if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();await liste()}catch(x){erreur()}e.target.value=''};
-(async()=>{try{if(!SI||SI.rows[0].type!==undefined)return;const f=await acces('readonly',s=>s.get('sillon'));if(!f)return;SI=await lireSillon(f);localStorage.setItem('sillon',JSON.stringify(SI));show()}catch(e){}})();
+(async()=>{try{if(!SI||SI.rows[0].type!==undefined&&(!SI.ft||SI.radio))return;const f=await acces('readonly',s=>s.get('sillon'));if(!f)return;SI=await lireSillon(f);localStorage.setItem('sillon',JSON.stringify(SI));show()}catch(e){}})();
 </script></body></html>
