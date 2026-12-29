@@ -30,13 +30,16 @@ svg .vit{fill:none;stroke:var(--vit);stroke-width:5;stroke-linejoin:round}svg .c
 @media(max-width:600px){header .c{flex:1 1 100%;border-radius:12px!important}}
 #titre{font-size:20px;letter-spacing:.5px}#perdu,#um,#degz{border-radius:10px;padding:6px 12px;margin-top:6px;font-weight:700}#perdu{background:#b45309;color:#fff}#um{background:var(--carte);border:2px solid var(--ipcs);color:var(--fg)}#degz{background:var(--bleu);color:#fff;font-size:clamp(18px,3vw,28px)}#degz.ok{background:#15803d}#degz button{margin-left:12px;padding:4px 12px;font-size:15px}
 #dg{background:var(--carte);color:var(--fg);border:0;border-radius:14px;width:min(420px,92vw);padding:16px}
+#v,.dr>div:nth-child(2)>small:first-child{display:none!important}
+#g{min-height:340px}svg .lim{stroke-width:4;stroke-dasharray:8 6}header .c{padding:4px 10px}#h{font-size:clamp(28px,4.2vw,46px)!important}#lim{font-size:clamp(44px,7vw,80px)!important;line-height:1}
+#um{font-size:14px;margin:0 0 0 auto!important;padding:3px 10px!important}#haut{flex-wrap:wrap}nav{gap:6px}nav button,nav select,nav label.f{padding:8px 9px;font-size:14px}p{margin:2px 0;font-size:10px}input[type=range][hidden]{display:none}
 </style></head><body>
-<div id="haut"><button id="menu" aria-label="Ma journée et avis">☰</button><b id="titre">Linetrax</b><div id="pill"><b id="marche">Aucun sillon</b><span>MA100</span></div><span id="voie"></span></div>
+<div id="haut"><button id="menu" aria-label="Ma journée et avis">☰</button><b id="titre">Linetrax</b><div id="pill"><b id="marche">Aucun sillon</b><span>MA100</span></div><span id="voie"></span><div id="um" hidden></div></div>
 <header><div class="c"><div id="sil" hidden><small>Prochain arrêt prévu : <b id="arr">–</b></small><span id="arn"></span></div><b id="h">–</b><div><b id="ret">–</b> <small id="st"></small></div></div>
 <div class="c mil"><div id="bulle"><span id="nom"></span><b id="dist">–</b></div><small>Passage prévu : <b id="hp">–</b></small></div>
 <div class="c dr"><div><small>Limite MA100</small><b id="lim">–</b><span id="ipcs"></span></div><div><small>Vitesse GPS</small><b id="v">–</b><small>PK <b id="pk">–</b></small></div></div></header>
 <aside id="tiroir" hidden><button id="tf">‹ Conduite</button><h2>Ma journée</h2><div id="journee"></div><h2>Avis</h2><div id="avis"></div></aside>
-<div id="perdu" role="status" hidden></div><div id="um" hidden></div><div id="degz" role="status" hidden></div><div id="z"></div><div id="al" role="alert" hidden></div><div id="g"></div>
+<div id="perdu" role="status" hidden></div><div id="degz" role="status" hidden></div><div id="z"></div><div id="al" role="alert" hidden></div><div id="g"></div>
 <nav><select id="sens"><option value="impair">Metz → Mulhouse</option><option value="pair">Mulhouse → Metz</option></select><button id="gps">Démarrer le GPS</button><label class="f">Mes données<input type="file" id="fich" accept=".json,application/json" hidden></label><label class="f">Sillon<input type="file" id="fs" accept=".pdf,application/pdf" hidden></label><button id="bf">Fiche sillon</button><button id="ba">Alertes</button><button id="bd">Dégagement</button><button id="bu">UM T13 : non</button><button id="bl">Livrets</button><button id="th">Thème : auto</button><input type="range" id="sim" min="0" max="262" step="0.1" value="0.4" aria-label="Simulation du PK"></nav>
 <p id="etat">GPS arrêté. Curseur = simulation.</p>
 <p>Aide non officielle : signalisation et documents officiels font foi. Ne pas manipuler en conduisant. Hausbergen : position et voies approximatives. Contresens (IPCS) en violet. Hors TIV et limitations temporaires, sauf celles que tu ajoutes. Pentes SNCF Réseau (ODbL), 31/12/2021, incomplètes.</p>
@@ -111,18 +114,18 @@ function draw(s,dir){
  const box=$('g'),W=box.clientWidth,H=box.clientHeight,N='http://www.w3.org/2000/svg';box.textContent='';
  const svg=document.createElementNS(N,'svg');svg.setAttribute('viewBox','0 0 '+W+' '+H);box.append(svg);
  const el=(n,a,t)=>{const e=document.createElementNS(N,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;svg.append(e);return e};
- const L=40,x0=cur===null?0.4:cur,back=1.5,ahead=W<600?8:18,X=km=>L+(km+back)/(back+ahead)*(W-L),rel=p=>(p-x0)*dir,bot=H-132,Y=v=>bot-v/120*(bot-24),band=H-98;
- for(let v=20;v<=120;v+=20){el('line',{x1:L,x2:W,y1:Y(v),y2:Y(v),class:'gr'});el('text',{x:L-8,y:Y(v)+4,class:'ax','font-size':12,'text-anchor':'end'},v)}
+ const L=40,x0=cur===null?0.4:cur,back=1.5,ahead=W<600?8:18,X=km=>L+(km+back)/(back+ahead)*(W-L),rel=p=>(p-x0)*dir,bot=H-136,Y=v=>bot-v/120*(bot-34),band=H-102;
+ for(let v=20;v<=120;v+=20){el('line',{x1:L,x2:W,y1:Y(v),y2:Y(v),class:'gr'});el('text',{x:L-8,y:Y(v)+5,class:'ax','font-size':16,'text-anchor':'end'},v)}
  if(cur===null){el('text',{x:W/2,y:H/3,class:'ax','text-anchor':'middle'},'Position inconnue');return}
  const step=(back+ahead)/600,courbe=(f,dec)=>{let d='',pen=false,pv=null;const sauts=[];for(let k=-back;k<=ahead;k+=step){const v=f(x0+k*dir);if(v===null){pen=false;continue}d+=pen?(v!==pv?'H'+X(k)+'V'+(Y(v)+dec):'H'+X(k)):'M'+X(k)+' '+(Y(v)+dec);if(!pen||v!==pv)sauts.push([Math.max(k,0),v]);pv=v;pen=true}return[d,sauts]};
  const [d,sauts]=courbe(x=>limit(s,x),0);
  
  if(M)el('path',{d:courbe(x=>{const a=inside(M.ipcs[s],x);return a?a[2]:null},5)[0],class:'ipcs'});
  el('path',{d,class:'lim'});
- let fin=0;for(const [k,v] of sauts){const x=Math.max(X(k)+4,fin);if(x>W-40)continue;fin=x+42;el('rect',{x,y:Y(v)-24,width:38,height:20,rx:5,class:'puce'});el('text',{x:x+19,y:Y(v)-9,class:'tx','font-size':14,'font-weight':700,'text-anchor':'middle'},v)}
+ let fin=0;for(const [k,v] of sauts){const x=Math.max(X(k)+4,fin);if(x>W-58)continue;fin=x+60;el('rect',{x,y:Y(v)-34,width:56,height:30,rx:7,class:'puce'});el('text',{x:x+28,y:Y(v)-11,class:'tx','font-size':24,'font-weight':800,'text-anchor':'middle'},v)}
  for(const a of alertes){if(a.sens&&a.sens!==s)continue;const p=rel(a.s),q=rel(a.s2??a.s),u=Math.max(-back,Math.min(p,q)),w=Math.min(ahead,Math.max(p,q));if(w<u)continue;el('rect',{x:X(u),y:14,width:Math.max(3,X(w)-X(u)),height:bot-14,fill:'#ff7a1a',opacity:.25});el('text',{x:X(u)+3,y:30,fill:'#ff7a1a','font-size':18},'⚠')}
  const t=trail.filter(q=>rel(q[0])<=0&&rel(q[0])>=-back).map(q=>X(rel(q[0]))+','+Y(q[1])).join(' ');
- if(t)el('polyline',{points:t,class:'vit'});
+
  el('line',{x1:X(0),x2:X(0),y1:14,y2:band,class:'cur'});
  el('text',{x:4,y:bot+20,class:'ax','font-size':11},'mm/m');
  el('rect',{x:L,y:bot+4,width:W-L,height:24,class:'relief'});
@@ -136,9 +139,9 @@ function draw(s,dir){
  const ends=[-1e9,-1e9,-1e9];
  M.points.filter(p=>(!p[2]||p[2]===s)&&rel(p[1])>=-back&&rel(p[1])<=ahead).sort((a,b)=>rel(a[1])-rel(b[1])).forEach(p=>{
   const x=X(rel(p[1]));el('circle',{cx:x,cy:band+29,r:7,class:'pt'});
-  const name=p[0].replace('Détecteur boîtes chaudes','DBC').toUpperCase(),w=name.length*8+10,tx=Math.max(2,Math.min(x-6,W-w));let r=ends.findIndex(e=>e<tx);if(r<0)r=ends.indexOf(Math.min(...ends));ends[r]=tx+w;
-  el('text',{x:x,y:band+48,class:'ax','font-size':12,'text-anchor':'middle'},fr(pkOf(p[1])));
-  el('text',{x:tx,y:band+65+r*15,class:'tx','font-size':12,'font-weight':700},name)});
+  const name=p[0].replace('Détecteur boîtes chaudes','DBC').toUpperCase(),w=name.length*9.2+10,tx=Math.max(2,Math.min(x-6,W-w));let r=ends.findIndex(e=>e<tx);if(r<0)r=ends.indexOf(Math.min(...ends));ends[r]=tx+w;
+  el('text',{x:x,y:band+50,class:'ax','font-size':14,'text-anchor':'middle'},fr(pkOf(p[1])));
+  el('text',{x:tx,y:band+68+r*16,class:'tx','font-size':14,'font-weight':700},name)});
 }
 function tiroir(){
  const s=$('sens').value,ligne=(boite,a,b)=>{const d=document.createElement('div'),x=document.createElement('b'),y=document.createElement('span');x.textContent=a;y.textContent=b;d.append(x,y);$(boite).append(d)};
@@ -153,7 +156,7 @@ function show(){
  const ip=M&&cur!==null?inside(M.ipcs[s],cur):null;$('ipcs').textContent=ip&&$('lim').textContent!=='–'?'Contresens : '+(z?Math.min(z[2],ip[2]):ip[2]):'';
  $('v').classList.toggle('trop',live&&+$('v').textContent>+$('lim').textContent+3);alerter(s,dir);
  $('marche').textContent=SI?SI.marche:'Aucun sillon';$('voie').textContent=cur===null?'':'Voie '+voieDe(s,cur).replace('V','')+' (habituelle)';
- horaire(s,dir,n);etats();degager();$('nom').textContent=n?n[0]:'';$('dist').textContent=n?fr(Math.abs(n[1]-cur))+' km':'–';draw(s,dir)
+ $('sim').hidden=live;horaire(s,dir,n);etats();degager();$('nom').textContent=n?n[0]:'';$('dist').textContent=n?fr(Math.abs(n[1]-cur))+' km':'–';draw(s,dir)
 }
 function locate(la,lo){let best=[1e9,null];
  for(const seg of P.trace)for(let i=1;i<seg.length;i++){
@@ -226,10 +229,10 @@ function degager(){
  const b=$('degz');if(!deg){b.hidden=true;return}b.hidden=false;
  if(cur!==null&&!perdu){deg.fait=Math.max(deg.fait,(cur-deg.s)*deg.dir*1000)}
  const reste=Math.ceil((deg.total-deg.fait)/10)*10,fini=reste<=0;
- if(fini&&!deg.dit){deg.dit=true;sonner('Longueur du train dégagée.','')}
+ if(fini&&!deg.dit){deg.dit=true;sonner('Longueur du train dégagée.','');const d=deg;setTimeout(()=>{if(deg===d){deg=null;show()}},5000)}
  b.className=fini?'ok':'';
  const txt=fini?'✓ Longueur dégagée ('+deg.long+' m + 50 m)':perdu?'GPS perdu : compte avec tes repères':'Dégagement : encore '+reste+' m';
- if(b.dataset.t!==txt){b.dataset.t=txt;b.textContent=txt;const x=document.createElement('button');x.textContent=fini?'OK':'Annuler';x.onclick=()=>{deg=null;show()};b.append(x)}}
+ if(b.dataset.t!==txt){b.dataset.t=txt;b.textContent=txt;const x=document.createElement('button');x.textContent='Annuler';x.onclick=()=>{deg=null;show()};if(!fini)b.append(x)}}
 function lancer(){
  if(cur===null||perdu){$('etat').textContent='Dégagement impossible : pas de position GPS.';return false}
  deg={s:cur,dir:$('sens').value==='impair'?1:-1,long:longueur,total:longueur+50,fait:0,dit:false};$('degz').dataset.t='';show();return true}
@@ -296,4 +299,5 @@ async function liste(){
 const erreur=()=>$('lm').textContent='Impossible d\'enregistrer ici (navigation privée ou mémoire pleine).';
 $('bl').onclick=()=>{$('lm').textContent='';$('dl').showModal();liste().catch(erreur)};$('fx').onclick=()=>$('dl').close();
 $('pdf').onchange=async e=>{try{for(const f of e.target.files)await tx('readwrite',s=>s.put(f,f.name));if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();await liste()}catch(x){erreur()}e.target.value=''};
+(async()=>{try{if(!SI||SI.rows[0].type!==undefined)return;const f=await acces('readonly',s=>s.get('sillon'));if(!f)return;SI=await lireSillon(f);localStorage.setItem('sillon',JSON.stringify(SI));show()}catch(e){}})();
 </script></body></html>
