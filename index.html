@@ -34,10 +34,10 @@ svg .vit{fill:none;stroke:var(--vit);stroke-width:5;stroke-linejoin:round}svg .c
 #g{min-height:340px}svg .lim{stroke-width:4;stroke-dasharray:8 6}header .c{padding:4px 10px}#h{font-size:clamp(28px,4.2vw,46px)!important}#lim{font-size:clamp(44px,7vw,80px)!important;line-height:1}
 #um{font-size:14px;margin:0 0 0 auto!important;padding:3px 10px!important}#haut{flex-wrap:wrap}nav{gap:6px}nav button,nav select,nav label.f{padding:8px 9px;font-size:14px}p{margin:2px 0;font-size:10px}input[type=range][hidden]{display:none}
 #radio{background:var(--bleu);color:#fff;border-radius:8px;padding:2px 12px;font-size:18px}#radio[hidden]{display:none}
-#choix{position:fixed;inset:0;z-index:20;background:var(--fond);color:var(--fg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}#choix[hidden]{display:none}#choix h1{margin:0;font-size:44px}#choix p{font-size:18px}#choix button{width:min(520px,90vw);padding:26px;font-size:24px;font-weight:700;background:var(--bleu);color:#fff}#bvr[hidden],#bv[hidden]{display:none}
+#choix{position:fixed;inset:0;z-index:20;background:var(--fond);color:var(--fg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}#choix[hidden]{display:none}#choix h1{margin:0;font-size:44px}#choix p{font-size:18px}#cs,#cr{width:min(520px,90vw);padding:26px;font-size:26px;font-weight:700;background:var(--bleu);color:#fff;border-radius:10px;text-align:center}#cr{font-size:18px;padding:14px;background:#15803d!important}#cr[hidden]{display:none}#choix button[data-r]{padding:12px!important;font-size:17px!important;background:var(--carte)!important;color:var(--fg)!important}#choix button{width:min(520px,90vw);padding:26px;font-size:24px;font-weight:700;background:var(--bleu);color:#fff}#bvr[hidden],#bv[hidden]{display:none}
 </style></head><body>
-<div id="choix" hidden><h1>Linetrax</h1><p>Choisis ta ligne</p><button data-r="mulhouse">Thionville – Mulhouse</button><button data-r="chalon">Thionville – Chalon-sur-Saône</button></div>
-<div id="haut"><button id="menu" aria-label="Ma journée et avis">☰</button><b id="titre">Linetrax</b><div id="pill"><b id="marche">Aucun sillon</b><span>MA100</span></div><span id="voie"></span><b id="radio" hidden></b><div id="um" hidden></div></div>
+<div id="choix" hidden><h1>Linetrax</h1><p>Préparation de mission</p><label for="fs" id="cs">Charger mon sillon</label><p id="cm" role="status"></p><button id="cr" hidden></button><p>ou choisir la ligne à la main</p><button data-r="mulhouse">Thionville – Mulhouse</button><button data-r="chalon">Thionville – Chalon-sur-Saône</button></div>
+<div id="haut"><button id="menu" aria-label="Ma journée et avis">☰</button><b id="titre">Linetrax</b><div id="pill"><b id="marche">Aucun sillon</b><span>MA100</span></div><span id="voie"></span><b id="radio" hidden></b><b id="trajet"></b><div id="um" hidden></div></div>
 <header><div class="c"><div id="sil" hidden><small>Prochain arrêt prévu : <b id="arr">–</b></small><span id="arn"></span></div><b id="h">–</b><div><b id="ret">–</b> <small id="st"></small></div></div>
 <div class="c mil"><div id="bulle"><span id="nom"></span><b id="dist">–</b></div><small>Passage prévu : <b id="hp">–</b></small></div>
 <div class="c dr"><div><small id="ls">Limite MA100</small><b id="lim">–</b><span id="ipcs"></span></div><div><small>Vitesse GPS</small><b id="v">–</b><small>PK <b id="pk">–</b></small></div></div></header>
@@ -121,7 +121,7 @@ function codeR(s){let o=0;for(let i=0;i<SEG.length;i++){const [c,a,b]=SEG[i],d=M
 function sR(code,k){let o=0;for(const [c,a,b] of SEG){const d=Math.abs(b-a);if(c===code&&k>=Math.min(a,b)-.02&&k<=Math.max(a,b)+.02)return o+Math.abs(k-a);o+=d}return null}
 function zonesR(code,p,q){const out=[];let o=0;for(const [c,a,b] of SEG){const d=Math.abs(b-a);if(c===code){const u=Math.max(p,Math.min(a,b)),v=Math.min(q,Math.max(a,b));if(v>u)out.push([o+Math.abs(u-a),o+Math.abs(v-a)].sort((x,y)=>x-y))}o+=d}return out}
 function convR(j){const o={points:[],vitesses:{impair:[],pair:[]},nord:{impair:[],pair:[]},zones:[],ipcs:{impair:[],pair:[]},radio:[],radioNord:[],ville:null,um13:j.um13||'',alias:j.alias||{}};
- for(const [n,c,k] of j.points){const x=sR(c,k);if(x!==null)o.points.push([n,x,'',''])}
+ for(const [n,c,k] of j.points){const x=sR(c,k);if(x!==null)o.points.push([n.replace(' (faisceau)',''),x,'',''])}
  for(const [c,p,q,v,d] of j.vitesses)for(const [a,b] of zonesR(c,p,q))for(const s of d?[d]:['impair','pair'])o.vitesses[s].push([a,b,v]);
  for(const [c,p,q,n] of j.radio)for(const [a,b] of zonesR(c,p,q))o.radio.push([a,b,n]);return o}
 function traceR(){P.trace=[];P.decl={impair:[],pair:[]};let o=0;for(const [c,a,b] of SEG){const lo=Math.min(a,b),hi=Math.max(a,b),x=k=>o+Math.abs(k-a),sg=b>a?1:-1;
@@ -151,7 +151,7 @@ function draw(s,dir){
  
  if(M)el('path',{d:courbe(x=>{const a=!enVille(x)&&!(x>BN+0.2&&surNord())&&inside(M.ipcs[s],x);return a?a[2]:null},5)[0],class:'ipcs'});
  el('path',{d,class:'lim'});
- let fin=0;for(const [k,v] of sauts){const x=Math.max(X(k)+4,fin);if(x>W-58)continue;fin=x+60;el('rect',{x,y:Y(v)-34,width:56,height:30,rx:7,class:'puce'});el('text',{x:x+28,y:Y(v)-11,class:'tx','font-size':24,'font-weight':800,'text-anchor':'middle'},v)}
+ let fin=0;for(const [k,v] of sauts.filter((q,i)=>!(sauts[i+1]&&sauts[i+1][0]<=0))){const x=Math.max(X(k)+4,fin);if(x>W-58)continue;fin=x+60;el('rect',{x,y:Y(v)-34,width:56,height:30,rx:7,class:'puce'});el('text',{x:x+28,y:Y(v)-11,class:'tx','font-size':24,'font-weight':800,'text-anchor':'middle'},v)}
  for(const a of alertes){if(a.sens&&a.sens!==s)continue;const p=rel(a.s),q=rel(a.s2??a.s),u=Math.max(-back,Math.min(p,q)),w=Math.min(ahead,Math.max(p,q));if(w<u)continue;el('rect',{x:X(u),y:14,width:Math.max(3,X(w)-X(u)),height:bot-14,fill:'#ff7a1a',opacity:.25});el('text',{x:X(u)+3,y:30,fill:'#ff7a1a','font-size':18},'⚠')}
  const t=trail.filter(q=>rel(q[0])<=0&&rel(q[0])>=-back).map(q=>X(rel(q[0]))+','+Y(q[1])).join(' ');
 
@@ -162,7 +162,11 @@ function draw(s,dir){
   el('rect',{x:X(a),y:bot+4,width:Math.max(1,X(b)-X(a)),height:24,fill:q[2]>0?'#a85a32':q[2]<0?'#2f6da8':'#78848f'});
   if(X(b)-X(a)>34)el('text',{x:(X(a)+X(b))/2,y:bot+21,fill:'#fff','font-size':12,'text-anchor':'middle'},(q[2]>0?'↗':q[2]<0?'↘':'')+fr(Math.abs(q[2])))}
  el('rect',{x:0,y:band,width:W,height:26,class:'bande'});
- let av=null;for(let k=-back;k<=ahead;k+=step){const n=voieDe(s,x0+k*dir);if(n!==av){if(av!==null)el('rect',{x:X(k),y:band,width:3,height:26,fill:'#fff'});el('text',{x:X(k)+9,y:band+16,fill:'#fff','font-size':14,'font-weight':700},n);av=n}}
+ const T=[];for(let k=-back;k<=ahead;k+=step){const n=voieDe(s,x0+k*dir);if(!T.length||T[T.length-1][1]!==n)T.push([X(k),n])}
+  T.forEach(([x,n],i)=>{if(i)el('rect',{x,y:band,width:3,height:26,fill:'#fff'});const place=(i+1<T.length?T[i+1][0]:W)-x-12,court=n.replace('Racc. ','').replace('Faisceau Perrigny','Faisceau').replace(' bis','bis');
+   for(const t of [n,court,court.replace('Faisceau','Fais.')]){const e=el('text',{x:x+8,y:band+16,fill:'#fff','font-size':14,'font-weight':700},t);if(e.getComputedTextLength()<=place)break;e.remove()}});
+  if(CH){let a=null,b=null;for(let k=-back;k<=ahead;k+=step){const q=codeR(x0+k*dir);if(q[0]==='830000'&&q[1]<318.7&&limit(s,x0+k*dir)===null){if(a===null)a=X(k);b=X(k)}}
+   if(a!==null&&b-a>50){el('rect',{x:a,y:Y(60),width:b-a,height:Y(20)-Y(60),rx:8,class:'puce'});['suivre les','signaux'].forEach((t,i)=>el('text',{x:(a+b)/2,y:Y(40)-3+i*16,class:'tx','font-size':13,'font-weight':700,'text-anchor':'middle'},t))}}
  el('g',{transform:'translate('+(X(0)-44)+' '+(band-19)+')'}).innerHTML='<path class="tx" d="M0 2h26q12 2 16 14H0z"/><path style="fill:var(--carte)" d="M4 5h5v5H4zm8 0h5v5h-5zm8 0h5v5h-5z"/>';
  if(!M){el('text',{x:W/2,y:H/3,class:'ax','text-anchor':'middle'},'Touche « Mes données » pour charger ton fichier.');return}
  const ends=[-1e9,-1e9,-1e9];
@@ -188,8 +192,17 @@ function tiroir(){
  if(!SI)ligne('journee','–','Charge ton PDF avec « Sillon ».');else{const R=SI.rows;ligne('journee',hm(R[0].dep),'Départ '+R[0].lieu);for(const r of R)if(r.arr!=null)ligne('journee',hm(r.arr)+'–'+hm(r.dep),'Arrêt '+(r.type?r.type+' · ':'')+r.lieu);const f=R[R.length-1];ligne('journee',hm(f.dep),'Arrivée '+f.lieu)}
  const A=alertes.filter(a=>!a.sens||a.sens===s);if(!A.length)ligne('avis','–','Néant');for(const a of A)ligne('avis',a.lieu,a.type+' : '+a.texte)}
 $('menu').onclick=()=>{tiroir();$('tiroir').hidden=false};$('tf').onclick=()=>$('tiroir').hidden=true;
+function mission(S){const n=S.rows.map(r=>norm(r.lieu)),nb=l=>l.filter(k=>n.some(x=>x.startsWith(k))).length,
+  c=nb(['chalonsursaone','beaune','issurtille','culmontchalindrey','neufchateau']),m=nb(['mulhouse','colmar','selestat','sarrebourg','saverne','hausbergen','reding','morhange','benestroff','remilly']);
+ if(!c&&!m)return null;const route=c>m?'chalon':'mulhouse',i=k=>n.findIndex(x=>x.startsWith(k)),t=i('thionville')>=0?i('thionville'):i('metz'),loin=route==='chalon'?['chalonsursaone','beaune','issurtille','neufchateau']:['mulhouse','colmar','strasbourg','hausbergen','sarrebourg'],l=loin.map(i).find(x=>x>=0);
+ const sens=S.sens||(t>=0&&l!==undefined?(t<l?'impair':'pair'):i('thionville')>n.length/2?'pair':'impair');
+ const vr=n.some(x=>x==='lerouville')?'L':n.some(x=>/^(frouard|pompey|pontamousson)/.test(x))?'F':sens==='pair'?'L':'F';
+ return{route,sens,vr,ville:n.includes('strasbourgville')}}
+function appliquer(){const x=SI&&SI.mi;if(!x||(x.route==='chalon')!==CH)return;$('sens').value=x.sens;trail=[];if(CH){prefVoie[x.sens]=x.vr;bascule(x.vr)}}
+const nomLigne=r=>r==='chalon'?'Thionville – Chalon':'Thionville – Mulhouse';
 function show(){
  if(CH)majAl();
+ $('trajet').textContent='→ '+dest($('sens').value)+(CH?' · par '+(VR==='F'?'Frouard':'Lérouville'):'');
  const s=$('sens').value,dir=s==='impair'?1:-1;$('pk').textContent=cur===null?'–':fr(pkOf(cur));
  $('lim').textContent=cur===null?'–':limit(s,cur)??'–';const z=M&&cur!==null?inside(M.zones,cur):null;$('z').textContent=z?z[3]:'';
  const n=M&&cur!==null?pts(s).filter(p=>(p[1]-cur)*dir>0.05).sort((a,b)=>(a[1]-b[1])*dir)[0]:null;
@@ -373,15 +386,21 @@ async function lireSillon(file){
  if(rows.length<5)throw 0;
  return {marche:(tout.match(/marche ?: ?(\S+)/i)||[])[1]||'?',date:(tout.match(/date du ?: ?(\d\S+)/)||tout.match(/du (\d\d\/\d\d\/\d\d(?:\d\d)?)/)||[])[1]||'?',compo:(tout.match(/\b(MA\d+|ME\d+)\b/)||[])[1]||null,rows}
 }
-$('fs').onchange=async e=>{try{const f=e.target.files[0];SI=await lireSillon(f);try{await acces('readwrite',s=>s.put(f,K('sillon')))}catch(x){}try{localStorage.setItem(K('sillon'),JSON.stringify(SI))}catch(x){}
+$('fs').onchange=async e=>{try{const f=e.target.files[0];const S=await lireSillon(f);S.mi=mission(S);const r=S.mi?S.mi.route:CH?'chalon':'mulhouse',cle=r==='chalon'?'sillon_chalon':'sillon';
+  try{await acces('readwrite',s=>s.put(f,cle))}catch(x){}try{localStorage.setItem(cle,JSON.stringify(S))}catch(x){}
+  if(S.mi&&S.mi.ville!==undefined&&r==='mulhouse'){try{S.mi.ville?localStorage.setItem('ville',jour()):localStorage.removeItem('ville')}catch(x){}ville=S.mi.ville;majVille()}
+  if((r==='chalon')!==CH){try{localStorage.setItem('route',r);sessionStorage.setItem('choisi','1')}catch(x){}location.reload();return}
+  SI=S;$('choix').hidden=true;try{sessionStorage.setItem('choisi','1')}catch(x){}
  if(CH){const n=SI.rows.map(r=>norm(r.lieu));const v=n.some(x=>x==='lerouville')?'L':n.some(x=>/^(frouard|pompey|pontamousson)/.test(x))?'F':null;if(v){bascule(v);const d=n.indexOf('thionville');if(d>=0)prefVoie[d>n.length/2?'pair':'impair']=v}}
   const A=ancres(1),B=ancres(-1);if(SI.ft){$('sens').value=SI.sens;trail=[]}else if(A.length||B.length){$('sens').value=A.length>=B.length?'impair':'pair';trail=[]}if(CH&&SI.rows.length){const n=SI.rows.map(r=>norm(r.lieu)),v=n.includes('lerouville')?'L':'F';prefVoie[$('sens').value]=v;bascule(v)}
- $('etat').textContent=(SI.ft?'Fiche train ':'Sillon ')+SI.marche+' du '+SI.date+' : '+SI.rows.length+' horaires'+(SI.ft?(ftValable()?', vitesses de la fiche utilisées.':', autre date : vitesses des LILI.'):'.')+(SI.compo&&SI.compo!=='MA100'?' ATTENTION : composition '+SI.compo+', les vitesses affichées sont MA100.':'');show()}
- catch(x){$('etat').textContent='Sillon non reconnu : choisis le PDF de la circulation du jour.'}e.target.value=''};
+ $('etat').textContent=(SI.ft?'Fiche train ':'Sillon ')+SI.marche+' du '+SI.date+' : '+SI.rows.length+' horaires'+(SI.ft?(ftValable()?', vitesses de la fiche utilisées.':', autre date : vitesses des LILI.'):'.')+(SI.compo&&SI.compo!=='MA100'?' ATTENTION : composition '+SI.compo+', les vitesses affichées sont MA100.':'');appliquer();show();if(!S.mi)$('etat').textContent='Sillon lu, mais ligne non reconnue : choisis-la avec « Ligne ».'}
+ catch(x){$('etat').textContent='Sillon non reconnu : choisis le PDF de la circulation du jour.';if(!$('choix').hidden)$('cm').textContent=$('etat').textContent}e.target.value=''};
 setInterval(()=>{if(SI)show()},15000);
 new ResizeObserver(()=>show()).observe($('g'));
+if(SI){SI.mi=SI.mi||mission(SI);appliquer();if(SI.mi&&(SI.mi.route==='chalon')===CH){$('cr').hidden=false;$('cr').textContent='Reprendre : marche '+SI.marche+' du '+SI.date+' ('+nomLigne(SI.mi.route)+')'}show()}
+$('cr').onclick=()=>{try{sessionStorage.setItem('choisi','1')}catch(e){}$('choix').hidden=true;show()};
 let choisi=false;try{choisi=sessionStorage.getItem('choisi')==='1'}catch(e){}$('choix').hidden=choisi;$('blg').onclick=()=>$('choix').hidden=false;
-for(const b of $('choix').querySelectorAll('button'))b.onclick=()=>{const chalon=b.dataset.r==='chalon';try{localStorage.setItem('route',b.dataset.r);sessionStorage.setItem('choisi','1')}catch(e){}if(chalon!==CH)location.reload();else $('choix').hidden=true};
+for(const b of $('choix').querySelectorAll('button[data-r]'))b.onclick=()=>{const chalon=b.dataset.r==='chalon';try{localStorage.setItem('route',b.dataset.r);sessionStorage.setItem('choisi','1')}catch(e){}if(chalon!==CH)location.reload();else $('choix').hidden=true};
 if(CH){$('bv').hidden=true;$('bvr').hidden=false;for(const id of ['sens','as']){const o=$(id).querySelector('option[value=impair]');o.textContent='Vers Chalon'}
  $('acode').textContent='';for(const [c,n] of [['180000','Thionville – Metz'],['089000','Metz – Novéant – Lérouville'],['090000','Novéant – Frouard'],['070000','Lérouville / Frouard – Toul'],['032000','Toul – Chalindrey'],['001000','Chalindrey'],['843000','Chalindrey – Is-sur-Tille'],['849000','Is-sur-Tille – Dijon'],['862300','Racc. Is (Dijon)'],['861300','Racc. Lyon (Dijon)'],['830000','Dijon – Chalon']])$('acode').add(new Option(n,c));
  document.querySelectorAll('body > p')[1].textContent='Aide non officielle : signalisation et documents officiels font foi. Ne pas manipuler en conduisant. Contresens, voies et limitations temporaires non affichés sur cette ligne. Pentes SNCF Réseau (ODbL), 31/12/2021, très incomplètes.';
