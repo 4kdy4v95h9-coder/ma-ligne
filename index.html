@@ -142,12 +142,15 @@ function draw(s,dir){
  el('g',{transform:'translate('+(X(0)-44)+' '+(band-19)+')'}).innerHTML='<path class="tx" d="M0 2h26q12 2 16 14H0z"/><path style="fill:var(--carte)" d="M4 5h5v5H4zm8 0h5v5h-5zm8 0h5v5h-5z"/>';
  if(!M){el('text',{x:W/2,y:H/3,class:'ax','text-anchor':'middle'},'Touche « Mes données » pour charger ton fichier.');return}
  const ends=[-1e9,-1e9,-1e9];
- M.points.filter(p=>(!p[2]||p[2]===s)&&p[3]!==(surNord()?'V':'N')&&rel(p[1])>=-back&&rel(p[1])<=ahead).sort((a,b)=>rel(a[1])-rel(b[1])).forEach(p=>{
+ pts(s).filter(p=>rel(p[1])>=-back&&rel(p[1])<=ahead).sort((a,b)=>rel(a[1])-rel(b[1])).forEach(p=>{
   const x=X(rel(p[1]));el('circle',{cx:x,cy:band+29,r:7,class:'pt'});
   const name=p[0].replace('Détecteur boîtes chaudes','DBC').toUpperCase(),w=name.length*9.2+10,tx=Math.max(2,Math.min(x-6,W-w));let r=ends.findIndex(e=>e<tx);if(r<0)r=ends.indexOf(Math.min(...ends));ends[r]=tx+w;
   el('text',{x:x,y:band+50,class:'ax','font-size':14,'text-anchor':'middle'},fr(pkOf(p[1])));
   el('text',{x:tx,y:band+68+r*16,class:'tx','font-size':14,'font-weight':700},name)});
 }
+function pts(s){const o=M.points.filter(p=>(!p[2]||p[2]===s)&&p[3]!==(surNord()?'V':'N'));
+ if(ftOk(s))for(const r of SI.rows){if(r.s===null||!r.nom||!((s==='pair'&&r.s<2.3)||(surNord()&&r.s>BN+0.2)))continue;if(!o.some(p=>Math.abs(p[1]-r.s)<0.35))o.push([r.nom,r.s,'',''])}
+ return o}
 function tiroir(){
  const s=$('sens').value,ligne=(boite,a,b)=>{const d=document.createElement('div'),x=document.createElement('b'),y=document.createElement('span');x.textContent=a;y.textContent=b;d.append(x,y);$(boite).append(d)};
  $('journee').textContent='';$('avis').textContent='';
@@ -157,11 +160,11 @@ $('menu').onclick=()=>{tiroir();$('tiroir').hidden=false};$('tf').onclick=()=>$(
 function show(){
  const s=$('sens').value,dir=s==='impair'?1:-1;$('pk').textContent=cur===null?'–':fr(pkOf(cur));
  $('lim').textContent=cur===null?'–':limit(s,cur)??'–';const z=M&&cur!==null?inside(M.zones,cur):null;$('z').textContent=z?z[3]:'';
- const n=M&&cur!==null?M.points.filter(p=>(!p[2]||p[2]===s)&&p[3]!==(surNord()?'V':'N')&&(p[1]-cur)*dir>0.05).sort((a,b)=>(a[1]-b[1])*dir)[0]:null;
+ const n=M&&cur!==null?pts(s).filter(p=>(p[1]-cur)*dir>0.05).sort((a,b)=>(a[1]-b[1])*dir)[0]:null;
  const ip=M&&cur!==null&&!(cur>BN+0.2&&surNord())?inside(M.ipcs[s],cur):null;$('ipcs').textContent=ip&&$('lim').textContent!=='–'?'Contresens : '+(z?Math.min(z[2],ip[2]):ip[2]):'';
  $('v').classList.toggle('trop',live&&+$('v').textContent>+$('lim').textContent+3);alerter(s,dir);
  $('marche').textContent=SI?SI.marche:'Aucun sillon';$('voie').textContent=cur===null?'':'Voie '+voieDe(s,cur).replace('V','')+' (habituelle)';
- $('sim').hidden=live;$('sim').style.direction=s==='pair'?'rtl':'ltr';{const R=ftOk(s)&&cur!==null&&SI.radio||[],r=[...R].reverse().find(a=>(a[0]-cur)*dir<=0),n=R.find(a=>(a[0]-cur)*dir>0);$('radio').hidden=!r;if(r)$('radio').textContent='Radio '+r[1]+(n&&Math.abs(n[0]-cur)<5?' → '+n[1]+' dans '+fr(Math.abs(n[0]-cur))+' km':'')}$('ls').textContent=ftOk(s)&&cur!==null&&SI.limits.some(a=>cur>=a[0]&&cur<a[1])?'Limite (fiche train)':'Limite MA100';horaire(s,dir,n);etats();degager();$('nom').textContent=n?n[0]:'';$('dist').textContent=n?fr(Math.abs(n[1]-cur))+' km':'–';draw(s,dir)
+ $('sim').hidden=live;$('sim').style.direction=s==='pair'?'rtl':'ltr';{const R=ftOk(s)&&cur!==null&&SI.radio||[],r=[...R].reverse().find(a=>(a[0]-cur)*dir<=0),n=R.find(a=>(a[0]-cur)*dir>0);$('radio').hidden=!r;if(r)$('radio').textContent='Canal '+r[1]+(n&&Math.abs(n[0]-cur)<5?' → '+n[1]+' dans '+fr(Math.abs(n[0]-cur))+' km':'')}$('ls').textContent=ftOk(s)&&cur!==null&&SI.limits.some(a=>cur>=a[0]&&cur<a[1])?'Limite (fiche train)':'Limite MA100';horaire(s,dir,n);etats();degager();$('nom').textContent=n?n[0]:'';$('dist').textContent=n?fr(Math.abs(n[1]-cur))+' km':'–';draw(s,dir)
 }
 function locate(la,lo){let best=[1e9,null,false];
  for(const seg of P.trace)for(let i=1;i<seg.length;i++){
@@ -181,9 +184,9 @@ $('gps').onclick=()=>{
 function wake(){if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(live&&!document.hidden)wake()});
 $('sim').oninput=e=>{if(!live){perdu=false;cur=+e.target.value;show()}};$('sens').onchange=()=>{trail=[];show()};
-$('fich').onchange=async e=>{try{const b=new Uint8Array(await e.target.files[0].arrayBuffer()),enc=b[0]===255&&b[1]===254||b[1]===0?'utf-16le':b[0]===254&&b[1]===255||b[0]===0?'utf-16be':'utf-8',t=new TextDecoder(enc).decode(b),j=JSON.parse(t);
- if(!j.lignes||!j.lignes['115000'])throw 0;M=conv(j);try{localStorage.setItem('mesdonnees3',t)}catch(x){}
- $('etat').textContent='Données chargées.';show()}catch(x){$('etat').textContent='Fichier non reconnu'+($('fich').files[0]?' ('+$('fich').files[0].name+')':'')+' : choisis donnees-v6.json.'}};
+$('fich').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const b=new Uint8Array(await f.arrayBuffer()),enc=b[0]===255&&b[1]===254||b[1]===0?'utf-16le':b[0]===254&&b[1]===255||b[0]===0?'utf-16be':'utf-8',brut=new TextDecoder(enc).decode(b).replace(/[\u0000\ufeff]/g,''),t=brut.slice(brut.indexOf('{'),brut.lastIndexOf('}')+1),j=JSON.parse(t);
+ if(!j.lignes||!j.lignes['115000'])throw Error('pas un fichier de données');M=conv(j);try{localStorage.setItem('mesdonnees3',t)}catch(x){}
+ $('etat').textContent='Données chargées.';show()}catch(x){$('etat').textContent='Fichier non reconnu ('+f.name+', '+f.size+' octets) : '+String(x&&x.message||x).slice(0,120)}e.target.value=''};
 setInterval(()=>$('h').textContent=new Date().toLocaleTimeString('fr-FR'),1000);
 
 
@@ -309,11 +312,11 @@ async function lireFT(doc){
    if(/^\d{2,3}$/.test(vit)){const n=+vit;if(etat&&n!==v&&nouveauU!==null)fermer(nouveauU);v=n}
    const h=hor.match(/(\d\d):(\d\d)(?:\s+(\d\d):(\d\d))?/);if(!h)continue;
    const a=+h[1]*60+ +h[2],d=h[3]?+h[3]*60+ +h[4]:a,type=(hor.match(/\[?\b([SC])\b\]?/)||[])[1]||'';
-   rows.push({lieu,code:sous==='BV'?'BV':sous?'xx':'00',voie:'',type,arr:h[3]?a:null,dep:d,s:pk!==null&&etat?+sDe(pk).toFixed(2):null})}}
+   rows.push({lieu,nom:!sous||sous==='BV'?lieu:lieu+' '+sous.replace(/^Jonction V.*/,'Jonction'),code:sous==='BV'?'BV':sous?'xx':'00',voie:'',type,arr:h[3]?a:null,dep:d,s:pk!==null&&etat?+sDe(pk).toFixed(2):null})}}
  if(etat)fermer(dernU);
  if(rows.length<5)throw 0;
  const d=tout.match(/(\d{1,2}) (janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre) (\d{4})/);
- return {ft:true,sens:sg===1?'impair':'pair',radio,marche:(tout.match(/Train ?: ?(\d+)/)||[])[1]||'?',date:d?String(d[1]).padStart(2,'0')+'/'+String(MOIS.indexOf(d[2])+1).padStart(2,'0')+'/'+d[3]:'?',compo:(tout.match(/\b(MA\d+|ME\d+)\b/)||[])[1]||null,rows,limits}
+ return {ft:true,v:2,sens:sg===1?'impair':'pair',radio,marche:(tout.match(/Train ?: ?(\d+)/)||[])[1]||'?',date:d?String(d[1]).padStart(2,'0')+'/'+String(MOIS.indexOf(d[2])+1).padStart(2,'0')+'/'+d[3]:'?',compo:(tout.match(/\b(MA\d+|ME\d+)\b/)||[])[1]||null,rows,limits}
 }
 const ftValable=()=>{if(!SI||!SI.ft||SI.compo!=='MA100')return false;const m=SI.date.split('/');if(m.length!==3)return false;const n=new Date(),j=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(+m[2],m[1]-1,+m[0]))/864e5);return j===0||j===1};
 async function lireSillon(file){
@@ -349,5 +352,5 @@ const erreur=()=>$('lm').textContent='Impossible d\'enregistrer ici (navigation 
 $('bl').onclick=()=>{$('lm').textContent='';$('dl').showModal();liste().catch(erreur)};$('fx').onclick=()=>$('dl').close();
 $('pdf').onchange=async e=>{try{for(const f of e.target.files)await tx('readwrite',s=>s.put(f,f.name));if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();await liste()}catch(x){erreur()}e.target.value=''};
 if(SI&&SI.ft&&SI.sens){$('sens').value=SI.sens;show()}
-(async()=>{try{if(!SI||SI.rows[0].type!==undefined&&(!SI.ft||SI.sens))return;const f=await acces('readonly',s=>s.get('sillon'));if(!f)return;SI=await lireSillon(f);localStorage.setItem('sillon',JSON.stringify(SI));show()}catch(e){}})();
+(async()=>{try{if(!SI||SI.rows[0].type!==undefined&&(!SI.ft||SI.v===2))return;const f=await acces('readonly',s=>s.get('sillon'));if(!f)return;SI=await lireSillon(f);localStorage.setItem('sillon',JSON.stringify(SI));show()}catch(e){}})();
 </script></body></html>
