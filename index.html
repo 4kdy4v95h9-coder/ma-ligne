@@ -166,7 +166,23 @@ if(CH){try{CD=JSON.parse(localStorage.getItem('donnees_chalon'))}catch(e){}M=nul
 const inside=(a,x)=>a.find(s=>x>=s[0]&&x<=s[1]);const fr=n=>n.toFixed(1).replace('.',',');
 function limit(s,x){if(enVille(x)){const v=M&&M.ville&&inside(M.ville.vitesses,x);return v?v[2]:null}if(ftOk(s)){const f=SI.limits.find(a=>x>=a[0]&&x<a[1]);if(f)return f[2]}if(!M)return null;const z=inside(M.zones,x),l=x>BN+0.2&&surNord()&&inside(M.nord[s],x)||inside(M.vitesses[s],x);return z?z[2]:l?l[2]:null}
 const NOMS={'180000':'Thionville – Metz','089000':'Ligne de Lérouville','090000':'Metz – Frouard','089306':'Racc. Lérouville','070000':'Vers Toul','032000':'Toul – Chalindrey','001000':'Chalindrey','843000':'Chalindrey – Is','849000':'Is – Dijon','862300':'Racc. Is','861300':'Racc. Lyon','830000':'Dijon – Chalon'};
-const voieDe=(s,x)=>CH?(q=>{const a=s==='impair'?1:2,r=3-a;if(q[0]==='862300')return 'V'+r+' Is';if(q[0]==='861300')return 'V'+r+' Lyon';if(q[0]==='830000'&&q[1]<318.7)return 'Fais.';if(q[0]==='830000'&&q[1]<325.3)return 'V'+a+' bis';return 'V'+a})(codeR(x)):enVille(x)?(s==='impair'?'V1':'V2'):s==='impair'?(x<=87.9?'V1':x<=(495-435.2+87.9)?'V1':x<=151.7?'1bis':x<158.39?'1bis3':'V1'):(x<-6.475?'V2':x<=2.5?'2bis':x<=87.9?'V2':x<=(495.4-435.2+87.9)?'V2':x<=151.7?'2bis':x<158.39?'2bis3':'V2');
+let vCache={};
+function voieS(sens,x){
+ if(!CH||!SI||!M||!SI.mi||SI.mi.route!=='chalon'||SI.mi.sens!==sens)return null;
+ const cle=SI.marche+SI.date+VR+sens+M.points.length;
+ if(vCache.cle!==cle){
+  const map={};for(const p of M.points){const k=norm(p[0].replace(/\s*\(.*\)/,''));if(!(k in map))map[k]=p[1]}
+  for(const [a,n] of Object.entries(M.alias||{}))if(norm(n) in map)map[a]=map[norm(n)];
+  const G=[];for(const r of SI.rows){const k=norm(r.lieu),l=G[G.length-1];if(l&&l.k===k)l.v.push(r.voie);else G.push({k,v:[r.voie],s:k in map&&!k.startsWith('perrigny')?map[k]:null})}
+  const main=a=>a.find(v=>/^V\d+[BM]?$/.test(v))||a.find(v=>/^V\d/.test(v)),T=[];let a=null,mid=[];
+  for(const g of G){if(g.s===null){mid.push(...g.v);continue}
+   if(a)T.push({lo:Math.min(a.s,g.s),hi:Math.max(a.s,g.s),v:main(mid)||(/^V\d+[BM]?$/.test(g.v[0])&&g.v[0])||main([...a.v].reverse())||main(g.v)||g.v[0]});a=g;mid=[]}
+  const P=c=>{const r=SI.rows.find(r=>norm(r.lieu).startsWith('perrigny')&&c.includes(r.code));return r&&r.voie};
+  vCache={cle,T,is:P(['IS']),lyon:P(['P2','RE']),fais:P(['RO','P3']),pn:(SI.rows.find(r=>norm(r.lieu).startsWith('dijonporte')&&/^V/.test(r.voie))||{}).voie,gev:(SI.rows.find(r=>norm(r.lieu).startsWith('gevreytriage'))||{}).voie}}
+ const q=codeR(x),C=vCache;
+ const v=q[0]==='862300'?C.is:q[0]==='861300'?C.lyon:q[0]==='830000'&&q[1]<318.7?C.fais:q[0]==='849000'&&q[1]<=322.7&&C.pn?C.pn:q[0]==='830000'&&q[1]<325.3&&C.gev?C.gev:(C.T.find(t=>x>=t.lo&&x<=t.hi)||{}).v;
+ return v?v.replace(/^V(\d)B$/,'V$1 bis'):null}
+const voieDe=(s,x)=>CH?(voieS(s,x)||NOMS[codeR(x)[0]]):enVille(x)?(s==='impair'?'V1':'V2'):s==='impair'?(x<=87.9?'V1':x<=(495-435.2+87.9)?'V1':x<=151.7?'1bis':x<158.39?'1bis3':'V1'):(x<-6.475?'V2':x<=2.5?'2bis':x<=87.9?'V2':x<=(495.4-435.2+87.9)?'V2':x<=151.7?'2bis':x<158.39?'2bis3':'V2');
 function draw(s,dir){
  const box=$('g'),W=box.clientWidth,H=box.clientHeight,N='http://www.w3.org/2000/svg';box.textContent='';
  const svg=document.createElementNS(N,'svg');svg.setAttribute('viewBox','0 0 '+W+' '+H);box.append(svg);
@@ -246,7 +262,7 @@ function show(){
  const n=M&&cur!==null?pts(s).filter(p=>(p[1]-cur)*dir>0.05).sort((a,b)=>(a[1]-b[1])*dir)[0]:null;
  const ip=M&&cur!==null&&!enVille(cur)&&!(cur>BN+0.2&&surNord())?inside(M.ipcs[s],cur):null;$('ipcs').textContent=ip&&$('lim').textContent!=='–'?'IPCS : '+(z?Math.min(z[2],ip[2]):ip[2]):'';
  $('v').classList.toggle('trop',live&&+$('v').textContent>+$('lim').textContent+3);alerter(s,dir);
- $('marche').textContent=SI?SI.marche:'Aucun sillon';$('voie').textContent=cur===null?'':CH?(q=>/^862|^861/.test(q[0])?'Voie '+(dir>0?2:1):q[0]==='830000'&&q[1]<325.3?(q[1]<318.7?'Faisceau':'Voie '+(dir>0?1:2)+' bis'):'Voie '+(dir>0?1:2)+' (habituelle)')(codeR(cur)):'Voie '+voieDe(s,cur).replace('V','')+' (habituelle)';
+ $('marche').textContent=SI?SI.marche:'Aucun sillon';$('voie').textContent=cur===null?'':CH?(v=>v?'Voie '+v.replace(/^V/,'')+' (sillon)':'')(voieS(s,cur)):'Voie '+voieDe(s,cur).replace('V','')+' (habituelle)';
  $('sim').hidden=live;{const c=$('sim');c.min=CH?(dir>0?0:-LEN):(dir>0?0:-260);c.max=CH?(dir>0?LEN:0):(dir>0?263:50.5);if(cur!==null)c.value=dir*cur}{const [c,n,d]=canal(s,dir);$('radio').hidden=!c;if(c)$('radio').textContent='Canal '+c+(n?' → '+n+' dans '+fr(d)+' km':'')}$('ls').textContent=ftOk(s)&&!enVille(cur)&&cur!==null&&SI.limits.some(a=>cur>=a[0]&&cur<a[1])?'Limite (fiche train)':'Limite MA100';horaire(s,dir,n);etats();degager();$('nom').textContent=n?n[0]:'';$('dist').textContent=n?fr(Math.abs(n[1]-cur))+' km':'–';draw(s,dir)
 }
 function locate(la,lo,via=ville){let best=[1e9,null,false];
