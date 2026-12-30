@@ -60,7 +60,7 @@ nav{display:block!important}
 #tiroir .vue h2{margin:8px 4px;font-size:24px}
 #tiroir #train,#tiroir #journee,#tiroir #avis{display:block!important;columns:auto!important;overflow:visible!important;height:auto!important;max-height:none!important}
 #tiroir #train>*,#tiroir #journee>*,#tiroir #avis>*{width:auto;min-width:0;margin-right:0}
-</style></head><body>
+svg .lim{stroke-dasharray:none!important;stroke-width:5!important}body.tir{padding-left:min(312px,42vw)!important;overflow-x:hidden}body.tir #tiroir{width:min(300px,40vw)!important}body.tir #lim{font-size:5.2vw!important}body.tir #pk{font-size:3.8vw!important}body.tir #h{font-size:3.4vw!important}body.tir header .dr{gap:6px;padding:4px!important}</style></head><body>
 <div id="choix" hidden><h1>Linetrax</h1><p>Préparation de mission</p><label for="fs" id="cs">Charger mon sillon</label><p id="cm" role="status"></p><button id="cr" hidden></button><p>ou choisir la ligne à la main</p><button data-r="mulhouse">Thionville – Mulhouse</button><button data-r="chalon">Thionville – Chalon-sur-Saône</button></div>
 <div id="haut"><button id="menu" aria-label="Ma journée et avis">☰</button><b id="titre">Linetrax</b><div id="pill"><b id="marche">Aucun sillon</b><span>MA100</span></div><span id="voie"></span><b id="radio" hidden></b><b id="trajet"></b><div id="um" hidden></div></div>
 <header><div class="c"><div id="sil" hidden><small>Prochain arrêt prévu : <b id="arr">–</b></small><span id="arn"></span></div><b id="h">–</b><div><b id="ret">–</b> <small id="st"></small></div></div>
@@ -71,7 +71,7 @@ nav{display:block!important}
 <div id="perdu" role="status" hidden></div><div id="degz" role="status" hidden></div><div id="z"></div><div id="al" role="alert" hidden></div><div id="g"></div>
 <nav><button id="gps">Démarrer le GPS</button><button id="bf">Fiche sillon</button><button id="ba">Alertes</button><button id="bd">Dégagement</button><label class="f">Sillon<input type="file" id="fs" accept=".pdf,application/pdf" hidden></label><select id="sens"><option value="impair">Vers Mulhouse</option><option value="pair">Vers Thionville</option></select><button id="bv">Via Strasbourg : non</button><button id="bvr" hidden>Passage : Frouard</button><button id="bp">Plus…</button><input type="range" id="sim" min="-50.5" max="266" step="0.1" value="0.4" aria-label="Simulation du PK"></nav>
 <p id="etat">GPS arrêté. Curseur = simulation.</p>
-<p>Aide non officielle : signalisation et documents officiels font foi. Ne pas manipuler en conduisant. Hausbergen : position et voies approximatives. Contresens (IPCS) en violet. Hors TIV et limitations temporaires, sauf celles que tu ajoutes. Pentes SNCF Réseau (ODbL), 31/12/2021, incomplètes.</p>
+<p>Aide non officielle : signalisation et documents officiels font foi. Ne pas manipuler en conduisant. Hausbergen : position et voies approximatives. IPCS en violet. Hors TIV et limitations temporaires, sauf celles que tu ajoutes. Pentes SNCF Réseau (ODbL), 31/12/2021, incomplètes.</p>
 <dialog id="dl" style="background:#161d25;color:#eef2f4;border:0;border-radius:14px;width:min(640px,94vw);max-height:85vh;padding:16px">
 <h2 style="margin:0 0 4px">Mes livrets</h2><p>Gardés sur cet appareil seulement. Conserve aussi une copie dans Fichiers. Consultation à l'arrêt.</p>
 <div id="liv"></div><p id="lm" role="status"></p>
@@ -242,7 +242,7 @@ function show(){
  const s=$('sens').value,dir=s==='impair'?1:-1;$('pk').textContent=cur===null?'–':fr(pkOf(cur));
  $('lim').textContent=cur===null?'–':limit(s,cur)??'–';const z=M&&cur!==null?inside(M.zones,cur):null;$('z').textContent=z?z[3]:'';
  const n=M&&cur!==null?pts(s).filter(p=>(p[1]-cur)*dir>0.05).sort((a,b)=>(a[1]-b[1])*dir)[0]:null;
- const ip=M&&cur!==null&&!enVille(cur)&&!(cur>BN+0.2&&surNord())?inside(M.ipcs[s],cur):null;$('ipcs').textContent=ip&&$('lim').textContent!=='–'?'Contresens : '+(z?Math.min(z[2],ip[2]):ip[2]):'';
+ const ip=M&&cur!==null&&!enVille(cur)&&!(cur>BN+0.2&&surNord())?inside(M.ipcs[s],cur):null;$('ipcs').textContent=ip&&$('lim').textContent!=='–'?'IPCS : '+(z?Math.min(z[2],ip[2]):ip[2]):'';
  $('v').classList.toggle('trop',live&&+$('v').textContent>+$('lim').textContent+3);alerter(s,dir);
  $('marche').textContent=SI?SI.marche:'Aucun sillon';$('voie').textContent=cur===null||CH?'':'Voie '+voieDe(s,cur).replace('V','')+' (habituelle)';
  $('sim').hidden=live;{const c=$('sim');c.min=CH?(dir>0?0:-LEN):(dir>0?0:-260);c.max=CH?(dir>0?LEN:0):(dir>0?263:50.5);if(cur!==null)c.value=dir*cur}{const [c,n,d]=canal(s,dir);$('radio').hidden=!c;if(c)$('radio').textContent='Canal '+c+(n?' → '+n+' dans '+fr(d)+' km':'')}$('ls').textContent=ftOk(s)&&!enVille(cur)&&cur!==null&&SI.limits.some(a=>cur>=a[0]&&cur<a[1])?'Limite (fiche train)':'Limite MA100';horaire(s,dir,n);etats();degager();$('nom').textContent=n?n[0]:'';$('dist').textContent=n?fr(Math.abs(n[1]-cur))+' km':'–';draw(s,dir)
@@ -361,7 +361,7 @@ function horaire(s,dir,n){
  $('ret').textContent='–';$('arr').textContent='–';$('arn').textContent=A.length?'':'Sillon sans point commun avec la ligne.';$('hp').textContent='–';
  if(cur===null||!A.length)return;
  const stop=A.find(a=>a.arr!=null&&(a.s-cur)*dir>-0.5);
- if(stop){$('arr').textContent=hm(stop.arr)+' → '+hm(stop.dep);$('arn').textContent=stop.lieu+(stop.type?' · arrêt '+stop.type:'')}else{const passe=[...A].reverse().find(a=>(a.s-cur)*dir<=0),r=SI.ft&&passe&&SI.rows.slice(passe.i+1).find(r=>r.arr!=null);if(r){$('arr').textContent=hm(r.arr)+' → '+hm(r.dep);$('arn').textContent=r.lieu+(r.type?' · arrêt '+r.type:'')}else{const f=SI.rows[SI.rows.length-1],bout=A.find(a=>norm(a.lieu)===norm(f.lieu)&&(a.s-cur)*dir>0);if(bout){$('arr').textContent=hm(f.dep);$('arn').textContent='Arrivée '+f.lieu}else $('arn').textContent='Aucun arrêt prévu sur la suite couverte.'}}
+ if(stop){$('arr').textContent=hm(stop.arr)+' → '+hm(stop.dep);$('arn').textContent=stop.lieu+(stop.type?' · arrêt '+stop.type:'')}else{const passe=[...A].reverse().find(a=>(a.s-cur)*dir<=0),r=passe&&SI.rows.slice(passe.i+1).find(r=>r.arr!=null);if(r){$('arr').textContent=hm(r.arr)+' → '+hm(r.dep);$('arn').textContent=r.lieu+(r.type?' · arrêt '+r.type:'')}else{const f=SI.rows[SI.rows.length-1];$('arr').textContent=hm(f.dep);$('arn').textContent='Arrivée '+f.lieu}}
  if(n){const a=A.find(a=>Math.abs(a.s-n[1])<1.3);if(a)$('hp').textContent=hm(a.arr??a.dep)}
  let prevu=null;const ici=A.find(a=>a.arr!=null&&Math.abs(a.s-cur)<0.5);
  if(ici){const r=ecart(m,ici.dep);$('ret').textContent=r>0?'+'+r+' min':'Départ '+hm(ici.dep);return}
@@ -444,7 +444,7 @@ let choisi=false;try{choisi=sessionStorage.getItem('choisi')==='1'}catch(e){}$('
 for(const b of $('choix').querySelectorAll('button[data-r]'))b.onclick=()=>{const chalon=b.dataset.r==='chalon';try{localStorage.setItem('route',b.dataset.r);sessionStorage.setItem('choisi','1')}catch(e){}if(chalon!==CH)location.reload();else $('choix').hidden=true};
 if(CH){$('bv').hidden=true;$('bvr').hidden=false;for(const id of ['sens','as']){const o=$(id).querySelector('option[value=impair]');o.textContent='Vers Chalon'}
  $('acode').textContent='';for(const [c,n] of [['180000','Thionville – Metz'],['089000','Metz – Novéant – Lérouville'],['090000','Novéant – Frouard'],['070000','Lérouville / Frouard – Toul'],['032000','Toul – Chalindrey'],['001000','Chalindrey'],['843000','Chalindrey – Is-sur-Tille'],['849000','Is-sur-Tille – Dijon'],['862300','Racc. Is (Dijon)'],['861300','Racc. Lyon (Dijon)'],['830000','Dijon – Chalon']])$('acode').add(new Option(n,c));
- document.querySelectorAll('body > p')[1].textContent='Aide non officielle : signalisation et documents officiels font foi. Ne pas manipuler en conduisant. Contresens, voies et limitations temporaires non affichés sur cette ligne. Pentes SNCF Réseau (ODbL), 31/12/2021, très incomplètes.';
+ document.querySelectorAll('body > p')[1].textContent='Aide non officielle : signalisation et documents officiels font foi. Ne pas manipuler en conduisant. IPCS, voies et limitations temporaires non affichés sur cette ligne. Pentes SNCF Réseau (ODbL), 31/12/2021, très incomplètes.';
  if(!CD)$('etat').textContent='Charge donnees-chalon-v1 avec « Mes données ».'}
 
 const db=new Promise((ok,ko)=>{const r=indexedDB.open('livrets',1);r.onupgradeneeded=()=>r.result.createObjectStore('pdf');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)});
@@ -495,4 +495,4 @@ L.addEventListener('change',fermer);
 const ouvrir=$('menu').onclick;$('menu').onclick=()=>{if(!T.hidden)return fermer();ouvrir();accueil();const n=[...$('avis').children].filter(x=>!x.textContent.includes('Néant')).length;$('v_avis').parentNode.querySelector('.nb').textContent=n};
 $('menu').setAttribute('aria-label','Menu Conduite');
 })();
-</script></body></html>
+</script><script>(()=>{const t=$('tiroir'),m=()=>document.body.classList.toggle('tir',!t.hidden);new MutationObserver(m).observe(t,{attributes:true,attributeFilter:['hidden']});m()})()</script></body></html>
