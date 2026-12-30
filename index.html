@@ -62,9 +62,9 @@ nav{display:block!important}
 #tiroir #train>*,#tiroir #journee>*,#tiroir #avis>*{width:auto;min-width:0;margin-right:0}
 #haut #sil2{margin-left:auto;flex:none;border:2px solid #2ea77a;border-radius:10px;padding:5px 14px;font-weight:700;font-size:16px;cursor:pointer}
 #tiroir .rg[hidden]{display:none!important}
-svg .lim{stroke-dasharray:none!important;stroke-width:5!important}body.tir{padding-left:min(312px,42vw)!important;overflow-x:hidden}body.tir #tiroir{width:min(300px,40vw)!important}body.tir #lim{font-size:5.2vw!important}body.tir #pk{font-size:3.8vw!important}body.tir #h{font-size:3.4vw!important}body.tir header .dr{gap:6px;padding:4px!important}</style></head><body>
+svg .lim{stroke-dasharray:none!important;stroke-width:5!important}body.tir{padding-left:min(312px,42vw)!important;overflow-x:hidden}body.tir #tiroir{width:min(300px,40vw)!important}body.tir #lim{font-size:5.2vw!important}body.tir #pk{font-size:3.8vw!important}body.tir #h{font-size:3.4vw!important}body.tir header .dr{gap:6px;padding:4px!important}#num{background:#f59e0b;color:#111;border-radius:10px;padding:3px 12px;font-size:17px;white-space:nowrap}#num[hidden]{display:none}#haut #trajet{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#haut:has(#num:not([hidden])) #titre{display:none}</style></head><body>
 <div id="choix" hidden><h1>Linetrax</h1><p>Préparation de mission</p><label for="fs" id="cs">Charger mon sillon</label><p id="cm" role="status"></p><button id="cr" hidden></button><p>ou choisir la ligne à la main</p><button data-r="mulhouse">Thionville – Mulhouse</button><button data-r="chalon">Thionville – Chalon-sur-Saône</button></div>
-<div id="haut"><button id="menu" aria-label="Ma journée et avis">☰</button><b id="titre">Linetrax</b><div id="pill"><b id="marche">Aucun sillon</b><span>MA100</span></div><span id="voie"></span><b id="radio" hidden></b><b id="trajet"></b><div id="um" hidden></div></div>
+<div id="haut"><button id="menu" aria-label="Ma journée et avis">☰</button><b id="titre">Linetrax</b><div id="pill"><b id="marche">Aucun sillon</b><span>MA100</span></div><span id="voie"></span><b id="radio" hidden></b><b id="num" hidden></b><b id="trajet"></b><div id="um" hidden></div></div>
 <header><div class="c"><div id="sil" hidden><small>Prochain arrêt prévu : <b id="arr">–</b></small><span id="arn"></span></div><b id="h">–</b><div><b id="ret">–</b> <small id="st"></small></div></div>
 <div class="c mil"><div id="bulle"><span id="nom"></span><b id="dist">–</b></div><small>Passage prévu : <b id="hp">–</b></small></div>
 <div class="c dr"><div><small id="ls">Limite MA100</small><b id="lim">–</b><span id="ipcs"></span></div><div><small>Vitesse GPS</small><b id="v">–</b><small>PK <b id="pk">–</b></small></div></div></header>
@@ -186,6 +186,20 @@ function voieS(sens,x){
  const v=q[0]==='862300'?C.is:q[0]==='861300'?C.lyon:q[0]==='830000'&&q[1]<318.7?C.fais:q[0]==='849000'&&q[1]<=322.7&&C.pn?C.pn:q[0]==='830000'&&q[1]<325.3&&C.gev?C.gev:(C.T.find(t=>x>=t.lo&&x<=t.hi)||{}).v;
  return v?v.replace(/^V(\d)B$/,'V$1 bis'):null}
 const voieDe=(s,x)=>CH?(voieS(s,x)||NOMS[codeR(x)[0]]):enVille(x)?(s==='impair'?'V1':'V2'):s==='impair'?(x<=87.9?'V1':x<=(495-435.2+87.9)?'V1':x<=151.7?'1bis':x<158.39?'1bis3':'V1'):(x<-6.475?'V2':x<=2.5?'2bis':x<=87.9?'V2':x<=(495.4-435.2+87.9)?'V2':x<=151.7?'2bis':x<158.39?'2bis3':'V2');
+function chgNum(s){
+ if(!SI||!M||!SI.num0||(SI.mi&&SI.mi.sens!==s))return[];
+ const map={};for(const p of M.points){const k=norm(p[0].replace(/\s*\(.*\)/,''));if(!(k in map))map[k]=p[1]}
+ for(const [a,n] of Object.entries(M.alias||{}))if(norm(n) in map)map[a]=map[norm(n)];
+ const pos=l=>{const k=norm(l);return k.startsWith('perrigny')?map.perrigny:map[k]};
+ const o=[];SI.rows.forEach((r,i)=>{if(!r.chg)return;let x,lieu;for(let j=i;j<SI.rows.length&&x==null;j++){lieu=SI.rows[j].lieu;x=pos(lieu)}if(x!=null)o.push({s:x,n:r.chg,lieu})});return o}
+let numDit='';
+function numTrain(s,dir){
+ const b=$('num'),L=cur===null?[]:chgNum(s);let actuel=SI&&SI.num0;const passes=L.filter(c=>(c.s-cur)*dir<-0.3);if(passes.length)actuel=passes[passes.length-1].n;
+ if(L.length)$('marche').textContent=actuel;
+ const c=L.find(c=>(c.s-cur)*dir>=-0.3),d=c?(c.s-cur)*dir:null;
+ b.hidden=!c||d>10;if(b.hidden)return;
+ b.textContent=d<=0.3?'CHANGE LE N° : '+c.n:'N° → '+c.n+' · '+c.lieu.replace('-Triage','')+' '+fr(d)+' km';
+ const cle=SI.marche+c.n+c.lieu;if(d<=1&&numDit!==cle){numDit=cle;sonner('Changement de numéro de train : '+c.n.split('').join(' '))}}
 function draw(s,dir){
  const box=$('g'),W=box.clientWidth,H=box.clientHeight,N='http://www.w3.org/2000/svg';box.textContent='';
  const svg=document.createElementNS(N,'svg');svg.setAttribute('viewBox','0 0 '+W+' '+H);box.append(svg);
@@ -202,7 +216,7 @@ function draw(s,dir){
  for(const a of alertes){if(a.sens&&a.sens!==s)continue;const p=rel(a.s),q=rel(a.s2??a.s),u=Math.max(-back,Math.min(p,q)),w=Math.min(ahead,Math.max(p,q));if(w<u)continue;el('rect',{x:X(u),y:14,width:Math.max(3,X(w)-X(u)),height:bot-14,fill:'#ff7a1a',opacity:.25});el('text',{x:X(u)+3,y:30,fill:'#ff7a1a','font-size':18},'⚠')}
  const t=trail.filter(q=>rel(q[0])<=0&&rel(q[0])>=-back).map(q=>X(rel(q[0]))+','+Y(q[1])).join(' ');
 
- el('line',{x1:X(0),x2:X(0),y1:14,y2:band,class:'cur'});
+ el('line',{x1:X(0),x2:X(0),y1:14,y2:band,class:'cur'});for(const c of chgNum(s)){const p=rel(c.s);if(p<-back||p>ahead)continue;const x=Math.min(X(p),W-4),g=x>W-110;el('line',{x1:x,x2:x,y1:4,y2:band+26,stroke:'#f59e0b','stroke-width':3,'stroke-dasharray':'7 4'});el('rect',{x:g?x-104:x,y:2,width:104,height:26,rx:5,fill:'#f59e0b'});el('text',{x:(g?x-104:x)+52,y:20,fill:'#111','font-size':16,'font-weight':800,'text-anchor':'middle'},'N° '+c.n)}
  el('text',{x:4,y:bot+20,class:'ax','font-size':11},'mm/m');
  el('rect',{x:L,y:bot+4,width:W-L,height:24,class:'relief'});
  for(const q of P.decl[s]){if(!CH&&ville&&Math.max(q[0],q[1])>151.7&&Math.min(q[0],q[1])<158.4)continue;let a=rel(q[0]),b=rel(q[1]);if(a>b)[a,b]=[b,a];a=Math.max(a,-back);b=Math.min(b,ahead);if(b<=a)continue;
@@ -266,7 +280,7 @@ function show(){
  const ip=M&&cur!==null&&!enVille(cur)&&!(cur>BN+0.2&&surNord())?inside(M.ipcs[s],cur):null;$('ipcs').textContent=ip&&$('lim').textContent!=='–'?'IPCS : '+(z?Math.min(z[2],ip[2]):ip[2]):'';
  $('v').classList.toggle('trop',live&&+$('v').textContent>+$('lim').textContent+3);alerter(s,dir);
  $('marche').textContent=SI?SI.marche:'Aucun sillon';$('voie').textContent=cur===null?'':CH?(v=>v?'Voie '+v.replace(/^V/,'')+(voieDet?' (détour, à vérifier)':' (sillon)'):'')(voieS(s,cur)):'Voie '+voieDe(s,cur).replace('V','')+' (habituelle)';
- $('sim').hidden=live;{const c=$('sim');c.min=CH?(dir>0?0:-LEN):(dir>0?0:-260);c.max=CH?(dir>0?LEN:0):(dir>0?263:50.5);if(cur!==null)c.value=dir*cur}{const [c,n,d]=canal(s,dir);$('radio').hidden=!c;if(c)$('radio').textContent='Canal '+c+(n?' → '+n+' dans '+fr(d)+' km':'')}$('ls').textContent=ftOk(s)&&!enVille(cur)&&cur!==null&&SI.limits.some(a=>cur>=a[0]&&cur<a[1])?'Limite (fiche train)':'Limite MA100';horaire(s,dir,n);etats();degager();$('nom').textContent=n?n[0]:'';$('dist').textContent=n?fr(Math.abs(n[1]-cur))+' km':'–';draw(s,dir)
+ $('sim').hidden=live;{const c=$('sim');c.min=CH?(dir>0?0:-LEN):(dir>0?0:-260);c.max=CH?(dir>0?LEN:0):(dir>0?263:50.5);if(cur!==null)c.value=dir*cur}{const [c,n,d]=canal(s,dir);$('radio').hidden=!c;if(c)$('radio').textContent='Canal '+c+(n?' → '+n+' dans '+fr(d)+' km':'')}$('ls').textContent=ftOk(s)&&!enVille(cur)&&cur!==null&&SI.limits.some(a=>cur>=a[0]&&cur<a[1])?'Limite (fiche train)':'Limite MA100';numTrain(s,dir);horaire(s,dir,n);etats();degager();$('nom').textContent=n?n[0]:'';$('dist').textContent=n?fr(Math.abs(n[1]-cur))+' km':'–';draw(s,dir)
 }
 function locate(la,lo,via=ville){let best=[1e9,null,false];
  for(const seg of P.trace)for(let i=1;i<seg.length;i++){
@@ -442,11 +456,12 @@ async function lireSillon(file){
  for(let p=1;p<=doc.numPages;p++){const t=await(await doc.getPage(p)).getTextContent(),rows=[];
   for(const it of t.items){if(!it.str.trim())continue;const y=it.transform[5];let r=rows.find(r=>Math.abs(r.y-y)<3);if(!r)rows.push(r={y,c:[]});r.c.push([it.transform[4],it.str.trim()])}
   rows.sort((a,b)=>b.y-a.y);for(const r of rows)lignes.push(r.c.sort((a,b)=>a[0]-b[0]).map(c=>c[1]).join(' ').replace(/\s+/g,' '))}
- const min=t=>+t.slice(0,2)*60+ +t.slice(3),rows=[],tout=lignes.join('\n');let avant='';
- for(const l of lignes){const x=l.match(/^(.+?) (\S{2}) (\S{2,3}) (\d\d\.\d\d)(?: (\d\d\.\d\d))?(?: \[?([SC])\]?)?(?: (?:r\d+)+)*$/);
-  if(x)rows.push({lieu:x[1]==='-'?avant:(avant=x[1]),code:x[2],voie:x[3],type:x[6]||'',arr:x[5]?min(x[4]):null,dep:min(x[5]||x[4])})}
+ const min=t=>+t.slice(0,2)*60+ +t.slice(3),rows=[],tout=lignes.join('\n');let avant='',num0=null,num=null,chg=null;
+ for(const l of lignes){const h=l.match(/^(\d{5,6}) \d+[A-Z] \S+ - /);if(h){if(!num)num0=num=h[1];else if(h[1]!==num)num=chg=h[1];continue}const x=l.match(/^(.+?) (\S{2}) (\S{2,3}) (\d\d\.\d\d)(?: (\d\d\.\d\d))?(?: \[?([SC])\]?)?(?: (?:r\d+)+)*$/);
+  if(x&&chg){var c1=chg;chg=null}else var c1=null;
+  if(x)rows.push({chg:c1,lieu:x[1]==='-'?avant:(avant=x[1]),code:x[2],voie:x[3],type:x[6]||'',arr:x[5]?min(x[4]):null,dep:min(x[5]||x[4])})}
  if(rows.length<5)throw 0;
- return {marche:(tout.match(/marche ?: ?(\S+)/i)||[])[1]||'?',date:(tout.match(/date du ?: ?(\d\S+)/)||tout.match(/du (\d\d\/\d\d\/\d\d(?:\d\d)?)/)||[])[1]||'?',compo:(tout.match(/\b(MA\d+|ME\d+)\b/)||[])[1]||null,rows}
+ return {marche:(tout.match(/marche ?: ?(\S+)/i)||[])[1]||'?',date:(tout.match(/date du ?: ?(\d\S+)/)||tout.match(/du (\d\d\/\d\d\/\d\d(?:\d\d)?)/)||[])[1]||'?',compo:(tout.match(/\b(MA\d+|ME\d+)\b/)||[])[1]||null,rows,num0}
 }
 $('fs').onchange=async e=>{try{const f=e.target.files[0];const S=await lireSillon(f);S.tr=await infosTrain(f);S.mi=mission(S);const r=S.mi?S.mi.route:CH?'chalon':'mulhouse',cle=r==='chalon'?'sillon_chalon':'sillon';
   try{await acces('readwrite',s=>s.put(f,cle))}catch(x){}try{localStorage.setItem(cle,JSON.stringify(S))}catch(x){}
