@@ -164,7 +164,9 @@ const prefVoie={impair:'F',pair:'L'};
 if(CH){try{CD=JSON.parse(localStorage.getItem('donnees_chalon'))}catch(e){}M=null;cur=null;traceR();if(dernier){const x=dernier.c?sR(dernier.c,dernier.k):null;cur=x!==null?x:dernier.s}else cur=0.4;if(CD)M=convR(CD)}
 
 const inside=(a,x)=>a.find(s=>x>=s[0]&&x<=s[1]);const fr=n=>n.toFixed(1).replace('.',',');
-function limit(s,x){if(enVille(x)){const v=M&&M.ville&&inside(M.ville.vitesses,x);return v?v[2]:null}if(ftOk(s)){const f=SI.limits.find(a=>x>=a[0]&&x<a[1]);if(f)return f[2]}if(!M)return null;const z=inside(M.zones,x),l=x>BN+0.2&&surNord()&&inside(M.nord[s],x)||inside(M.vitesses[s],x);return z?z[2]:l?l[2]:null}
+const metzSillon=()=>{if(!SI||!SI.rows)return null;const R=SI.rows.filter(r=>/^metz-?ville/i.test(r.lieu));return !R.length?null:R.some(r=>r.code==='BV')?'g':R.some(r=>/^V[12]M$/.test(r.voie))?'m':null}; const parMarch=()=>{let c=null;try{c=localStorage.getItem('metz')}catch(e){}return (c||metzSillon())==='m'};
+function limit(s,x){const v=limit0(s,x);if(CH&&v===30&&CD&&CD.metz&&parMarch()){const q=codeR(x);if(q[0]==='180000'&&q[1]>=154.19&&q[1]<=154.91)return CD.metz}return v}
+function limit0(s,x){if(enVille(x)){const v=M&&M.ville&&inside(M.ville.vitesses,x);return v?v[2]:null}if(ftOk(s)){const f=SI.limits.find(a=>x>=a[0]&&x<a[1]);if(f)return f[2]}if(!M)return null;const z=inside(M.zones,x),l=x>BN+0.2&&surNord()&&inside(M.nord[s],x)||inside(M.vitesses[s],x);return z?z[2]:l?l[2]:null}
 const NOMS={'180000':'Thionville – Metz','089000':'Ligne de Lérouville','090000':'Metz – Frouard','089306':'Racc. Lérouville','070000':'Vers Toul','032000':'Toul – Chalindrey','001000':'Chalindrey','843000':'Chalindrey – Is','849000':'Is – Dijon','862300':'Racc. Is','861300':'Racc. Lyon','830000':'Dijon – Chalon'};
 let vCache={},voieDet=false;
 function voieS(sens,x){
@@ -467,7 +469,7 @@ $('fs').onchange=async e=>{try{const f=e.target.files[0];const S=await lireSillo
   try{await acces('readwrite',s=>s.put(f,cle))}catch(x){}try{localStorage.setItem(cle,JSON.stringify(S))}catch(x){}
   if(S.mi&&S.mi.ville!==undefined&&r==='mulhouse'){try{S.mi.ville?localStorage.setItem('ville',jour()):localStorage.removeItem('ville')}catch(x){}ville=S.mi.ville;majVille()}
   if((r==='chalon')!==CH){try{localStorage.setItem('route',r);sessionStorage.setItem('choisi','1')}catch(x){}location.reload();return}
-  SI=S;$('choix').hidden=true;try{sessionStorage.setItem('choisi','1')}catch(x){}
+  SI=S;try{localStorage.removeItem('metz')}catch(x){}$('choix').hidden=true;try{sessionStorage.setItem('choisi','1')}catch(x){}
  if(CH){const n=SI.rows.map(r=>norm(r.lieu));const v=n.some(x=>x==='lerouville')?'L':n.some(x=>/^(frouard|pompey|pontamousson)/.test(x))?'F':null;if(v){bascule(v);const d=n.indexOf('thionville');if(d>=0)prefVoie[d>n.length/2?'pair':'impair']=v}}
   const A=ancres(1),B=ancres(-1);if(SI.ft){$('sens').value=SI.sens;trail=[]}else if(A.length||B.length){$('sens').value=A.length>=B.length?'impair':'pair';trail=[]}if(CH&&SI.rows.length){const n=SI.rows.map(r=>norm(r.lieu)),v=n.includes('lerouville')?'L':'F';prefVoie[$('sens').value]=v;bascule(v)}
  $('etat').textContent=(SI.ft?'Fiche train ':'Sillon ')+SI.marche+' du '+SI.date+' : '+SI.rows.length+' horaires'+(SI.ft?(ftValable()?', vitesses de la fiche utilisées.':', autre date : vitesses des LILI.'):'.')+(SI.compo&&SI.compo!=='MA100'?' ATTENTION : composition '+SI.compo+', les vitesses affichées sont MA100.':'');appliquer();show();if(!S.mi)$('etat').textContent='Sillon lu, mais ligne non reconnue : choisis-la avec « Ligne ».'}
@@ -511,14 +513,19 @@ rang($('bd'),'M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4');
 rang($('sens'),'M4 8h15l-4-4M20 16H5l4 4');
 rang($('bv'),'M6 21V3M6 12c0-5 6-5 12-5M14 3l4 4-4 4');
 rang($('bvr'),'M6 21V3M6 12c0-5 6-5 12-5M14 3l4 4-4 4');
+if(CH){const mz=el('button');mz.id='mz';rang(mz,'M4 21V9l8-6 8 6v12M10 21v-6h4v6');const maj=()=>mz.textContent=parMarch()?'Metz : marchandises (70)':'Metz : par la gare (30)';maj();
+ mz.onclick=()=>{if(!CD||!CD.metz){alert('Recharge d’abord « Mes données » avec le nouveau fichier.');return}try{localStorage.setItem('metz',parMarch()?'g':'m')}catch(e){}maj();show()}}
 const vues=[];
 [['train','Mon train','M6 4h12v12H6zM6 10h12M9 20l1-4M15 20l-1-4'],['journee','Ma journée','M4 6h16v14H4zM4 10h16M9 3v4M15 3v4'],['avis','Avis','M5 4h11v14H5zM8 21h11V7']].forEach(([id,n,d],i)=>{
  const b=el('button',null,n);b.id='v_'+id;const c=el('span','nb'),r=rang(b,d);r.append(c,el('span','ch','›'));
  const s=el('div','sv');s.hidden=true;const bk=el('button','bk','‹ Conduite');s.append(bk,titres[i],$(id));V.append(s);vues.push(s);
  b.onclick=()=>{L.hidden=h.hidden=true;s.hidden=false};bk.onclick=accueil});
+{const b=el('button',null,'Détournements');b.id='v_det';const r=el('div','rg');r.append(ico('M6 21V3M6 12c0-5 6-5 12-5M14 3l4 4-4 4'),b,el('span','ch','›'));L.insertBefore(r,L.querySelector('#v_train').parentNode);
+ const s=el('div','sv');s.hidden=true;const bk=el('button','bk','‹ Conduite');s.append(bk,el('h2',null,'Détournements'));for(const id of ['bvr','mz','bv']){const n=L.querySelector('#'+id);if(n)s.append(n.closest('.rg'))}V.append(s);vues.push(s);
+ b.onclick=()=>{L.hidden=h.hidden=true;s.hidden=false};bk.onclick=accueil}
 function accueil(){vues.forEach(s=>s.hidden=true);L.hidden=h.hidden=false}
 const np=el('button',null,'Nouvelle prépa');np.id='np';rang(np,'M3 12a9 9 0 1 0 3-6.700L3 8M3 3v5h5');
-np.onclick=()=>{if(!confirm('Nouvelle prépa ? Le sillon, les infos du train, les alertes et les travaux seront effacés.'))return;try{['sillon','sillon_chalon','alertes','alertes_chalon','train','longueur','um13','ville'].forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('choisi')}catch(e){}location.reload()};
+np.onclick=()=>{if(!confirm('Nouvelle prépa ? Le sillon, les infos du train, les alertes et les travaux seront effacés.'))return;try{['sillon','sillon_chalon','alertes','alertes_chalon','train','longueur','um13','ville','metz'].forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('choisi')}catch(e){}location.reload()};
 L.append(el('h3',null,'Réglages'));
 rang($('fich').parentNode,'M4 7c0-4 16-4 16 0s-16 4-16 0v10c0 4 16 4 16 0V7');
 rang($('bu'),'M3 8h8v8H3zM13 8h8v8h-8z');
@@ -528,9 +535,9 @@ rang($('th'),'M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z');
 rang($('pe'),'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5');
 T.append(tf,h,L,V);
 const fermer=()=>T.hidden=true;
-L.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.id.startsWith('v_')&&!['bu','th','bv','bvr'].includes(b.id))fermer()});
+L.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.id.startsWith('v_')&&!['bu','th','bv','bvr','mz'].includes(b.id))fermer()});
 L.addEventListener('change',fermer);
-const ouvrir=$('menu').onclick;$('menu').onclick=()=>{if(!T.hidden)return fermer();ouvrir();accueil();$('sens').closest('.rg').hidden=!!(SI&&SI.mi);const n=[...$('avis').children].filter(x=>!x.textContent.includes('Néant')).length;$('v_avis').parentNode.querySelector('.nb').textContent=n};
+const ouvrir=$('menu').onclick;$('menu').onclick=()=>{if(!T.hidden)return fermer();ouvrir();accueil();if($('mz'))$('mz').textContent=parMarch()?'Metz : marchandises (70)':'Metz : par la gare (30)';$('sens').closest('.rg').hidden=!!(SI&&SI.mi);const n=[...$('avis').children].filter(x=>!x.textContent.includes('Néant')).length;$('v_avis').parentNode.querySelector('.nb').textContent=n};
 $('menu').setAttribute('aria-label','Menu Conduite');
 })();
 </script><script>(()=>{const t=$('tiroir'),m=()=>document.body.classList.toggle('tir',!t.hidden);new MutationObserver(m).observe(t,{attributes:true,attributeFilter:['hidden']});m()})()</script></body></html>
