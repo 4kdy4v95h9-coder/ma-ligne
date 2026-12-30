@@ -164,13 +164,13 @@ const prefVoie={impair:'F',pair:'L'};
 if(CH){try{CD=JSON.parse(localStorage.getItem('donnees_chalon'))}catch(e){}M=null;cur=null;traceR();if(dernier){const x=dernier.c?sR(dernier.c,dernier.k):null;cur=x!==null?x:dernier.s}else cur=0.4;if(CD)M=convR(CD)}
 
 const inside=(a,x)=>a.find(s=>x>=s[0]&&x<=s[1]);const fr=n=>n.toFixed(1).replace('.',',');
-const metzSillon=()=>{if(!SI||!SI.rows)return null;const R=SI.rows.filter(r=>/^metz-?ville/i.test(r.lieu));return !R.length?null:R.some(r=>r.code==='BV')?'g':R.some(r=>/^V[12]M$/.test(r.voie))?'m':null}; const parMarch=()=>{let c=null;try{c=localStorage.getItem('metz')}catch(e){}return (c||metzSillon())==='m'};
-function limit(s,x){const v=limit0(s,x);if(CH&&v===30&&CD&&CD.metz&&parMarch()){const q=codeR(x);if(q[0]==='180000'&&q[1]>=154.19&&q[1]<=154.91)return CD.metz}return v}
+const metzSillon=()=>{if(!SI||!SI.rows)return null;const R=SI.rows.filter(r=>/^metz-?ville/i.test(r.lieu));if(!R.length)return SI.rows.some(r=>/^metz-?sablon/i.test(r.lieu))&&SI.rows.some(r=>/^woippy/i.test(r.lieu))?'m':null;return R.some(r=>r.code==='BV')?'g':R.some(r=>/^V[12]M$/.test(r.voie))?'m':null}; const parMarch=()=>{let c=null;try{c=localStorage.getItem('metz')}catch(e){}return (c||metzSillon())==='m'};
+function limit(s,x){const v=limit0(s,x);if(!CH&&v===30&&x>=-.05&&x<=1.25&&parMarch()){let z=M&&M.metz;try{z=(JSON.parse(localStorage.getItem('donnees_chalon'))||{}).metz||z}catch(e){}if(z)return z}if(CH&&v===30&&CD&&CD.metz&&parMarch()){const q=codeR(x);if(q[0]==='180000'&&q[1]>=154.19&&q[1]<=154.91)return CD.metz}return v}
 function limit0(s,x){if(enVille(x)){const v=M&&M.ville&&inside(M.ville.vitesses,x);return v?v[2]:null}if(ftOk(s)){const f=SI.limits.find(a=>x>=a[0]&&x<a[1]);if(f)return f[2]}if(!M)return null;const z=inside(M.zones,x),l=x>BN+0.2&&surNord()&&inside(M.nord[s],x)||inside(M.vitesses[s],x);return z?z[2]:l?l[2]:null}
 const NOMS={'180000':'Thionville – Metz','089000':'Ligne de Lérouville','090000':'Metz – Frouard','089306':'Racc. Lérouville','070000':'Vers Toul','032000':'Toul – Chalindrey','001000':'Chalindrey','843000':'Chalindrey – Is','849000':'Is – Dijon','862300':'Racc. Is','861300':'Racc. Lyon','830000':'Dijon – Chalon'};
 let vCache={},voieDet=false;
 function voieS(sens,x){
- if(!CH||!SI||!M||!SI.mi||SI.mi.route!=='chalon'||SI.mi.sens!==sens)return null;
+ if(!SI||!M||!SI.mi||SI.mi.sens!==sens||SI.mi.route!==(CH?'chalon':'mulhouse')||!CH&&x>2.6)return null;
  const cle=SI.marche+SI.date+VR+sens+M.points.length;
  if(vCache.cle!==cle){
   const map={};for(const p of M.points){const k=norm(p[0].replace(/\s*\(.*\)/,''));if(!(k in map))map[k]=p[1]}
@@ -225,18 +225,18 @@ function draw(s,dir){
   el('rect',{x:X(a),y:bot+4,width:Math.max(1,X(b)-X(a)),height:24,fill:q[2]>0?'#a85a32':q[2]<0?'#2f6da8':'#78848f'});
   if(X(b)-X(a)>34)el('text',{x:(X(a)+X(b))/2,y:bot+21,fill:'#fff','font-size':12,'text-anchor':'middle'},(q[2]>0?'↗':q[2]<0?'↘':'')+fr(Math.abs(q[2])))}
  el('rect',{x:0,y:band,width:W,height:26,class:'bande'});
- const T=[];for(let k=-back;k<=ahead;k+=step){const n=voieDe(s,x0+k*dir);if(!T.length||T[T.length-1][1]!==n)T.push([X(k),n])}
+ const T=[];for(let k=-back;k<=ahead;k+=step){const n=!CH&&voieS(s,x0+k*dir)||voieDe(s,x0+k*dir);if(!T.length||T[T.length-1][1]!==n)T.push([X(k),n])}
   T.forEach(([x,n],i)=>{if(i)el('rect',{x,y:band,width:3,height:26,fill:'#fff'});const place=(i+1<T.length?T[i+1][0]:W)-x-12,court=n.replace('Racc. ','').replace('Faisceau Perrigny','Faisceau').replace(' bis','bis');
    for(const t of [n,court,court.replace('Faisceau','Fais.')]){const e=el('text',{x:x+8,y:band+16,fill:'#fff','font-size':14,'font-weight':700},t);if(e.getComputedTextLength()<=place)break;e.remove()}});
   if(CH){let a=null,b=null;for(let k=-back;k<=ahead;k+=step){const q=codeR(x0+k*dir);if(q[0]==='830000'&&q[1]<318.7&&limit(s,x0+k*dir)===null){if(a===null)a=X(k);b=X(k)}}
    if(a!==null&&b-a>50){el('rect',{x:a,y:Y(60),width:b-a,height:Y(20)-Y(60),rx:8,class:'puce'});['suivre les','signaux'].forEach((t,i)=>el('text',{x:(a+b)/2,y:Y(40)-3+i*16,class:'tx','font-size':13,'font-weight':700,'text-anchor':'middle'},t))}}
  el('g',{transform:'translate('+(X(0)-44)+' '+(band-19)+')'}).innerHTML='<path class="tx" d="M0 2h26q12 2 16 14H0z"/><path style="fill:var(--carte)" d="M4 5h5v5H4zm8 0h5v5h-5zm8 0h5v5h-5z"/>';
  if(!M){el('text',{x:W/2,y:H/3,class:'ax','text-anchor':'middle'},'Touche « Mes données » pour charger ton fichier.');return}
- const ends=[-1e9,-1e9,-1e9];
- pts(s).filter(p=>rel(p[1])>=-back&&rel(p[1])<=ahead).sort((a,b)=>rel(a[1])-rel(b[1])).forEach(p=>{
+ const ends=[-1e9,-1e9,-1e9];let finPk=-1e9;const cache=!SI?null:parMarch()?/^Metz-Ville/:metzSillon()==='g'?/^Montigny Acc/:null;
+ pts(s).filter(p=>!(cache&&cache.test(p[0]))&&rel(p[1])>=-back&&rel(p[1])<=ahead).sort((a,b)=>rel(a[1])-rel(b[1])).forEach(p=>{
   const x=X(rel(p[1]));el('circle',{cx:x,cy:band+29,r:7,class:'pt'});
-  const name=p[0].replace('Détecteur boîtes chaudes','DBC').toUpperCase(),w=name.length*9.2+10,tx=Math.max(2,Math.min(x-6,W-w));let r=ends.findIndex(e=>e<tx);if(r<0)r=ends.indexOf(Math.min(...ends));ends[r]=tx+w;
-  el('text',{x:x,y:band+50,class:'ax','font-size':14,'text-anchor':'middle'},fr(pkOf(p[1])));
+  const name=p[0].replace('Détecteur boîtes chaudes','DBC').toUpperCase(),w=name.length*9.2+10,t0=Math.max(2,Math.min(x-6,W-w));let r=ends.findIndex(e=>e<t0),tx=t0;if(r<0){r=ends.indexOf(Math.min(...ends));tx=ends[r]+10}ends[r]=tx+w;
+  if(x-finPk>=44){finPk=x;el('text',{x:x,y:band+50,class:'ax','font-size':14,'text-anchor':'middle'},fr(pkOf(p[1])))}
   el('text',{x:tx,y:band+68+r*16,class:'tx','font-size':14,'font-weight':700},name)});
 }
 function pts(s){const o=M.points.filter(p=>(!p[2]||p[2]===s)&&p[3]!==(surNord()?'V':'N')&&!enVille(p[1]));if(ville&&M.ville)o.push(...M.ville.points);
@@ -281,8 +281,8 @@ function show(){
  const n=M&&cur!==null?pts(s).filter(p=>(p[1]-cur)*dir>0.05).sort((a,b)=>(a[1]-b[1])*dir)[0]:null;
  const ip=M&&cur!==null&&!enVille(cur)&&!(cur>BN+0.2&&surNord())?inside(M.ipcs[s],cur):null;$('ipcs').textContent=ip&&$('lim').textContent!=='–'?'IPCS : '+(z?Math.min(z[2],ip[2]):ip[2]):'';
  $('v').classList.toggle('trop',live&&+$('v').textContent>+$('lim').textContent+3);alerter(s,dir);
- $('marche').textContent=SI?SI.marche:'Aucun sillon';$('voie').textContent=cur===null?'':CH?(v=>v?'Voie '+v.replace(/^V/,'')+(voieDet?' (détour, à vérifier)':' (sillon)'):'')(voieS(s,cur)):'Voie '+voieDe(s,cur).replace('V','')+' (habituelle)';
- $('sim').hidden=live;{const c=$('sim');c.min=CH?(dir>0?0:-LEN):(dir>0?0:-260);c.max=CH?(dir>0?LEN:0):(dir>0?263:50.5);if(cur!==null)c.value=dir*cur}{const [c,n,d]=canal(s,dir);$('radio').hidden=!c;if(c)$('radio').textContent='Canal '+c+(n?' → '+n+' dans '+fr(d)+' km':'')}$('ls').textContent=ftOk(s)&&!enVille(cur)&&cur!==null&&SI.limits.some(a=>cur>=a[0]&&cur<a[1])?'Limite (fiche train)':'Limite MA100';numTrain(s,dir);horaire(s,dir,n);etats();degager();$('nom').textContent=n?n[0]:'';$('dist').textContent=n?fr(Math.abs(n[1]-cur))+' km':'–';draw(s,dir)
+ $('marche').textContent=SI?SI.marche:'Aucun sillon';$('voie').textContent=cur===null?'':CH?(v=>v?'Voie '+v.replace(/^V/,'')+(voieDet?' (détour, à vérifier)':' (sillon)'):'')(voieS(s,cur)):(v=>v?'Voie '+v.replace(/^V/,'')+' (sillon)':'Voie '+voieDe(s,cur).replace('V','')+' (habituelle)')(voieS(s,cur));
+ $('sim').hidden=live;{const c=$('sim');c.min=CH?(dir>0?0:-LEN):(dir>0?-50.5:-260);c.max=CH?(dir>0?LEN:0):(dir>0?263:50.5);if(cur!==null)c.value=dir*cur}{const [c,n,d]=canal(s,dir);$('radio').hidden=!c;if(c)$('radio').textContent='Canal '+c+(n?' → '+n+' dans '+fr(d)+' km':'')}$('ls').textContent=ftOk(s)&&!enVille(cur)&&cur!==null&&SI.limits.some(a=>cur>=a[0]&&cur<a[1])?'Limite (fiche train)':'Limite MA100';numTrain(s,dir);horaire(s,dir,n);etats();degager();$('nom').textContent=n?n[0]:'';$('dist').textContent=n?fr(Math.abs(n[1]-cur))+' km':'–';draw(s,dir)
 }
 function locate(la,lo,via=ville){let best=[1e9,null,false];
  for(const seg of P.trace)for(let i=1;i<seg.length;i++){
@@ -472,7 +472,7 @@ $('fs').onchange=async e=>{try{const f=e.target.files[0];const S=await lireSillo
   SI=S;try{localStorage.removeItem('metz')}catch(x){}$('choix').hidden=true;try{sessionStorage.setItem('choisi','1')}catch(x){}
  if(CH){const n=SI.rows.map(r=>norm(r.lieu));const v=n.some(x=>x==='lerouville')?'L':n.some(x=>/^(frouard|pompey|pontamousson)/.test(x))?'F':null;if(v){bascule(v);const d=n.indexOf('thionville');if(d>=0)prefVoie[d>n.length/2?'pair':'impair']=v}}
   const A=ancres(1),B=ancres(-1);if(SI.ft){$('sens').value=SI.sens;trail=[]}else if(A.length||B.length){$('sens').value=A.length>=B.length?'impair':'pair';trail=[]}if(CH&&SI.rows.length){const n=SI.rows.map(r=>norm(r.lieu)),v=n.includes('lerouville')?'L':'F';prefVoie[$('sens').value]=v;bascule(v)}
- $('etat').textContent=(SI.ft?'Fiche train ':'Sillon ')+SI.marche+' du '+SI.date+' : '+SI.rows.length+' horaires'+(SI.ft?(ftValable()?', vitesses de la fiche utilisées.':', autre date : vitesses des LILI.'):'.')+(SI.compo&&SI.compo!=='MA100'?' ATTENTION : composition '+SI.compo+', les vitesses affichées sont MA100.':'');appliquer();show();if(!S.mi)$('etat').textContent='Sillon lu, mais ligne non reconnue : choisis-la avec « Ligne ».'}
+ $('etat').textContent=(SI.ft?'Fiche train ':'Sillon ')+SI.marche+' du '+SI.date+' : '+SI.rows.length+' horaires'+(SI.ft?(ftValable()?', vitesses de la fiche utilisées.':', autre date : vitesses des LILI.'):'.')+(SI.compo&&SI.compo!=='MA100'?' ATTENTION : composition '+SI.compo+', les vitesses affichées sont MA100.':'');appliquer();if(!live){const A=ancres($('sens').value==='impair'?1:-1);if(A.length){cur=A.reduce((m,a)=>a.i<m.i?a:m).s;perdu=false;trail=[]}}show();if(!S.mi)$('etat').textContent='Sillon lu, mais ligne non reconnue : choisis-la avec « Ligne ».'}
  catch(x){const f=e.target.files&&e.target.files[0];if(!f)return;$('etat').textContent='Sillon non reconnu : « '+f.name+' » ('+Math.round(f.size/1024)+' Ko). '+(x===0?'Aucun horaire trouvé dans ce fichier.':'Détail : '+((x&&x.message)||x));if(!$('choix').hidden)$('cm').textContent=$('etat').textContent}e.target.value=''};
 setInterval(()=>{if(SI)show()},15000);
 new ResizeObserver(()=>show()).observe($('g'));
@@ -533,7 +533,7 @@ rang($('bl'),'M4 5c3-2 6-1 8 1 2-2 5-3 8-1v14c-3-2-6-1-8 1-2-2-5-3-8-1zM12 6v14'
 rang($('blg'),'M8 3L5 21M16 3l3 18M7 9h10M6 15h12');
 rang($('th'),'M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z');
 rang($('pe'),'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5');
-L.append(el('h3',null,'Version 42'));
+L.append(el('h3',null,'Version 43'));
 T.append(tf,h,L,V);
 const fermer=()=>T.hidden=true;
 L.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.id.startsWith('v_')&&!['bu','th','bv','bvr','mz'].includes(b.id))fermer()});
