@@ -197,7 +197,7 @@ function numTrain(s,dir){
  const b=$('num'),L=cur===null?[]:chgNum(s);let actuel=SI&&SI.num0;const passes=L.filter(c=>(c.s-cur)*dir<-0.3);if(passes.length)actuel=passes[passes.length-1].n;
  if(L.length)$('marche').textContent=actuel;
  const c=L.find(c=>(c.s-cur)*dir>=-0.3),d=c?(c.s-cur)*dir:null;
- b.hidden=!c||d>10;if(b.hidden)return;
+ b.hidden=!c||d>1;if(b.hidden)return;
  b.textContent=d<=0.3?'CHANGE LE N° : '+c.n:'N° → '+c.n+' · '+c.lieu.replace('-Triage','')+' '+fr(d)+' km';
  const cle=SI.marche+c.n+c.lieu;if(d<=1&&numDit!==cle){numDit=cle;sonner('Changement de numéro de train : '+c.n.split('').join(' '))}}
 function draw(s,dir){
@@ -471,7 +471,7 @@ $('fs').onchange=async e=>{try{const f=e.target.files[0];const S=await lireSillo
  if(CH){const n=SI.rows.map(r=>norm(r.lieu));const v=n.some(x=>x==='lerouville')?'L':n.some(x=>/^(frouard|pompey|pontamousson)/.test(x))?'F':null;if(v){bascule(v);const d=n.indexOf('thionville');if(d>=0)prefVoie[d>n.length/2?'pair':'impair']=v}}
   const A=ancres(1),B=ancres(-1);if(SI.ft){$('sens').value=SI.sens;trail=[]}else if(A.length||B.length){$('sens').value=A.length>=B.length?'impair':'pair';trail=[]}if(CH&&SI.rows.length){const n=SI.rows.map(r=>norm(r.lieu)),v=n.includes('lerouville')?'L':'F';prefVoie[$('sens').value]=v;bascule(v)}
  $('etat').textContent=(SI.ft?'Fiche train ':'Sillon ')+SI.marche+' du '+SI.date+' : '+SI.rows.length+' horaires'+(SI.ft?(ftValable()?', vitesses de la fiche utilisées.':', autre date : vitesses des LILI.'):'.')+(SI.compo&&SI.compo!=='MA100'?' ATTENTION : composition '+SI.compo+', les vitesses affichées sont MA100.':'');appliquer();show();if(!S.mi)$('etat').textContent='Sillon lu, mais ligne non reconnue : choisis-la avec « Ligne ».'}
- catch(x){$('etat').textContent='Sillon non reconnu : choisis le PDF de la circulation du jour.';if(!$('choix').hidden)$('cm').textContent=$('etat').textContent}e.target.value=''};
+ catch(x){const f=e.target.files&&e.target.files[0];if(!f)return;$('etat').textContent='Sillon non reconnu : « '+f.name+' » ('+Math.round(f.size/1024)+' Ko). '+(x===0?'Aucun horaire trouvé dans ce fichier.':'Détail : '+((x&&x.message)||x));if(!$('choix').hidden)$('cm').textContent=$('etat').textContent}e.target.value=''};
 setInterval(()=>{if(SI)show()},15000);
 new ResizeObserver(()=>show()).observe($('g'));
 if(SI){SI.mi=SI.mi||mission(SI);appliquer();if(SI.mi&&(SI.mi.route==='chalon')===CH){$('cr').hidden=false;$('cr').textContent='Reprendre : marche '+SI.marche+' du '+SI.date+' ('+nomLigne(SI.mi.route)+')'}show()}
