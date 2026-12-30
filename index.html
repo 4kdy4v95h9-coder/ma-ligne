@@ -166,7 +166,7 @@ if(CH){try{CD=JSON.parse(localStorage.getItem('donnees_chalon'))}catch(e){}M=nul
 const inside=(a,x)=>a.find(s=>x>=s[0]&&x<=s[1]);const fr=n=>n.toFixed(1).replace('.',',');
 function limit(s,x){if(enVille(x)){const v=M&&M.ville&&inside(M.ville.vitesses,x);return v?v[2]:null}if(ftOk(s)){const f=SI.limits.find(a=>x>=a[0]&&x<a[1]);if(f)return f[2]}if(!M)return null;const z=inside(M.zones,x),l=x>BN+0.2&&surNord()&&inside(M.nord[s],x)||inside(M.vitesses[s],x);return z?z[2]:l?l[2]:null}
 const NOMS={'180000':'Thionville – Metz','089000':'Ligne de Lérouville','090000':'Metz – Frouard','089306':'Racc. Lérouville','070000':'Vers Toul','032000':'Toul – Chalindrey','001000':'Chalindrey','843000':'Chalindrey – Is','849000':'Is – Dijon','862300':'Racc. Is','861300':'Racc. Lyon','830000':'Dijon – Chalon'};
-const voieDe=(s,x)=>CH?(q=>{const n=s==='impair'?2:1;if(q[0]==='862300')return n+' Racc. Is';if(q[0]==='861300')return n+' Racc. Lyon';if(q[0]==='830000'&&q[1]>=318.7&&q[1]<325.3)return (s==='impair'?'1':'2')+' bis';if(q[0]==='830000'&&q[1]<318.7)return 'Faisceau Perrigny';return q[0]==='089000'?(q[1]<338.9?'Novéant – Lérouville':'Metz – Novéant'):NOMS[q[0]]})(codeR(x)):enVille(x)?(s==='impair'?'V1':'V2'):s==='impair'?(x<=87.9?'V1':x<=(495-435.2+87.9)?'V1':x<=151.7?'1bis':x<158.39?'1bis3':'V1'):(x<-6.475?'V2':x<=2.5?'2bis':x<=87.9?'V2':x<=(495.4-435.2+87.9)?'V2':x<=151.7?'2bis':x<158.39?'2bis3':'V2');
+const voieDe=(s,x)=>CH?(q=>{const a=s==='impair'?1:2,r=3-a;if(q[0]==='862300')return 'V'+r+' Is';if(q[0]==='861300')return 'V'+r+' Lyon';if(q[0]==='830000'&&q[1]<318.7)return 'Fais.';if(q[0]==='830000'&&q[1]<325.3)return 'V'+a+' bis';return 'V'+a})(codeR(x)):enVille(x)?(s==='impair'?'V1':'V2'):s==='impair'?(x<=87.9?'V1':x<=(495-435.2+87.9)?'V1':x<=151.7?'1bis':x<158.39?'1bis3':'V1'):(x<-6.475?'V2':x<=2.5?'2bis':x<=87.9?'V2':x<=(495.4-435.2+87.9)?'V2':x<=151.7?'2bis':x<158.39?'2bis3':'V2');
 function draw(s,dir){
  const box=$('g'),W=box.clientWidth,H=box.clientHeight,N='http://www.w3.org/2000/svg';box.textContent='';
  const svg=document.createElementNS(N,'svg');svg.setAttribute('viewBox','0 0 '+W+' '+H);box.append(svg);
@@ -483,6 +483,8 @@ const vues=[];
  const s=el('div','sv');s.hidden=true;const bk=el('button','bk','‹ Conduite');s.append(bk,titres[i],$(id));V.append(s);vues.push(s);
  b.onclick=()=>{L.hidden=h.hidden=true;s.hidden=false};bk.onclick=accueil});
 function accueil(){vues.forEach(s=>s.hidden=true);L.hidden=h.hidden=false}
+const np=el('button',null,'Nouvelle prépa');np.id='np';rang(np,'M3 12a9 9 0 1 0 3-6.700L3 8M3 3v5h5');
+np.onclick=()=>{if(!confirm('Nouvelle prépa ? Le sillon, les infos du train, les alertes et les travaux seront effacés.'))return;try{['sillon','sillon_chalon','alertes','alertes_chalon','train','longueur','um13','ville'].forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('choisi')}catch(e){}location.reload()};
 L.append(el('h3',null,'Réglages'));
 rang($('fich').parentNode,'M4 7c0-4 16-4 16 0s-16 4-16 0v10c0 4 16 4 16 0V7');
 rang($('bu'),'M3 8h8v8H3zM13 8h8v8h-8z');
